@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Jurnal v3.12 — Clean Edition (v29.3)</title>
+  <script src="./jurnal_clean-v16_files/xlsx.full.min.js"></script>
+<script>
+  if (typeof XLSX === "undefined") {
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+    document.head.appendChild(s);
+  }
+</script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --secondary: #f1f5f9;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --bg: #f8fafc;
+      --card: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    header h1 { font-size: 18px; font-weight: 600; }
+    .class-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .class-nav a {
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: #1e293b;
+      font-size: 13px;
+      transition: 0.15s;
+    }
+    .class-nav a:hover { background: #334155; }
+    .class-nav a.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .class-nav a.active-today { border: 1px solid #22c55e; }
+
+    .container { max-width: 100%; padding: 14px 18px; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .toolbar .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    button, select, input[type="text"], input[type="date"], input[type="number"] {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+    }
+    button {
+      cursor: pointer;
+      font-weight: 500;
+      background: var(--secondary);
+      transition: 0.15s;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.95); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    button.btn-warning { background: var(--warning); color: #fff; border-color: var(--warning); }
+    button.btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    button.btn-cat-add { background: #eff6ff; color: #1d4ed8; border-color: #93c5fd; }
+    button.btn-cat-edit { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+    button.btn-cat-danger { background: #fef2f2; color: #b91c1c; border-color: #fca5a5; }
+    button.btn-cat-plan { background: #f5f3ff; color: #6d28d9; border-color: #c4b5fd; }
+    button.btn-cat-data { background: #ecfdf5; color: #047857; border-color: #6ee7b7; }
+    button.btn-cat-sys { background: #fffbeb; color: #b45309; border-color: #fcd34d; }
+
+    .quarter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .quarter-summary { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
+    .quarter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .quarter-card.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      font-weight: 600;
+    }
+
+    .topics-quarter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .topics-q-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: auto;
+      max-height: 68vh;
+    }
+    table.journal-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .journal-table th, .journal-table td {
+      border: 1px solid #e2e8f0;
+      padding: 5px 6px;
+      text-align: center;
+      min-width: 44px;
+    }
+    .journal-table thead th {
+      position: sticky;
+      top: 0;
+      background: #f1f5f9;
+      z-index: 2;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .journal-table td.student-name {
+      text-align: left;
+      min-width: 190px;
+      max-width: 240px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 1;
+      font-weight: 500;
+    }
+    .journal-table td.editable { cursor: pointer; user-select: none; }
+    .journal-table td.editable:hover { outline: 2px solid var(--primary); outline-offset: -2px; }
+    .journal-table td.selected {
+      background: #bfdbfe !important;
+      outline: 2px solid #2563eb;
+      outline-offset: -2px;
+      position: relative;
+    }
+    .journal-table.is-dragging { user-select: none; }
+
+    .grade-excellent { background: #dcfce7; color: #166534; font-weight: 600; }
+    .grade-good { background: #dbeafe; color: #1e40af; }
+    .grade-satisfactory { background: #fef9c3; color: #854d0e; }
+    .grade-poor { background: #fee2e2; color: #991b1b; }
+    .grade-absent { background: #e2e8f0; color: #475569; font-weight: 600; }
+    .grade-late { background: #ffedd5; color: #9a3412; font-weight: 600; }
+
+    .calc-col { background: #f8fafc; font-weight: 600; }
+    .baho-5 { background: #16a34a; color: #fff; font-weight: 700; }
+    .baho-4 { background: #2563eb; color: #fff; font-weight: 700; }
+    .baho-3 { background: #d97706; color: #fff; font-weight: 700; }
+
+    .lesson-type-select { padding: 2px; font-size: 11px; width: 100%; }
+    .max-score-input {
+      width: 54px;
+      min-width: 54px;
+      padding: 2px 3px;
+      text-align: center;
+      font-size: 9px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+    .max-score-input::-webkit-inner-spin-button,
+    .max-score-input::-webkit-outer-spin-button {
+      margin: 0;
+    }
+
+    .ctx-menu {
+      position: fixed;
+      z-index: 3000;
+      width: 310px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.28);
+      padding: 10px;
+      display: none;
+      font-size: 12px;
+    }
+    .ctx-menu.open { display: block; }
+    .ctx-header {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .ctx-header .ctx-title { font-weight: 700; font-size: 13px; }
+    .ctx-header .ctx-sub { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+    .ctx-section { font-size: 11px; font-weight: 600; color: #475569; margin: 8px 0 4px; }
+    .ctx-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .ctx-grid-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+    .ctx-btn {
+      padding: 5px 2px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: 600;
+      text-align: center;
+    }
+    .ctx-btn:hover { background: #e2e8f0; }
+    .ctx-btn.b5 { background: #16a34a; color: #fff; border-color: #15803d; }
+    .ctx-btn.b4 { background: #2563eb; color: #fff; border-color: #1d4ed8; }
+    .ctx-btn.b3 { background: #d97706; color: #fff; border-color: #b45309; }
+    .ctx-btn.b2 { background: #dc2626; color: #fff; border-color: #b91c1c; }
+    .ctx-att-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .ctx-custom-row { display: flex; gap: 6px; margin-top: 6px; }
+    .ctx-custom-row input { flex: 1; padding: 5px 8px; font-size: 12px; }
+    .ctx-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-top: 8px; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 760px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal h2 { font-size: 18px; margin-bottom: 12px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .class-matrix {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .class-matrix label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .quarter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .quarter-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      background: #f8fafc;
+    }
+    .days-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; font-size: 12px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+    }
+    .toast.show { opacity: 1; }
+    .toast.error { background: var(--danger); }
+
+    .status-bar {
+      margin: 14px 18px 4px;
+      padding: 8px 12px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #1e3a8a;
+    }
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px 18px 16px;
+    }
+
+    #topics-table { font-size: 12px; line-height: 1.2; }
+    #topics-table th, #topics-table td { padding: 2px 5px; height: auto; }
+    #topics-table button { padding: 1px 6px !important; font-size: 11px; line-height: 1.1; }
+    #topics-modal .modal { padding: 14px 16px; max-height: 94vh; }
+    #topics-modal h2 { margin-bottom: 8px; font-size: 16px; }
+    .journal-table thead th.today-col {
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 2px solid #d97706;
+    }
+    .today-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #d97706;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+    #topics-table tr.today-row {
+      background: #fffbeb;
+      font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+      .quarter-grid { grid-template-columns: 1fr; }
+      .class-matrix { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1 id="class-title">8a sinfi — Informatika Jurnali</h1>
+    <div id="quarter-title" style="font-size:12px; color:#cbd5e1;">I chorak</div>
+  </div>
+  <nav id="class-nav" class="class-nav"></nav>
+</header>
+
+<div class="container">
+  <div class="toolbar">
+    <div class="group">
+      <select id="class-select" title="Sinfni tanlang"></select>
+      <select id="quarter-select" title="Chorakni tanlang">
+        <option value="1">I chorak</option>
+        <option value="2">II chorak</option>
+        <option value="3">III chorak</option>
+        <option value="4">IV chorak</option>
+      </select>
+      <input type="text" id="search-input" placeholder="O‘quvchi qidirish..." />
+    </div>
+
+    <div class="group">
+      <button id="btn-add-student" class="btn-cat-add">+ O‘quvchi</button>
+      <button id="btn-paste-students" class="btn-cat-add">📋 Ro‘yxatdan qo‘yish</button>
+      <button id="btn-undo" class="btn-cat-edit" title="Bekor qilish (Ctrl+Z)" disabled>↩ Undo</button>
+      <button id="btn-redo" class="btn-cat-edit" title="Qaytarish (Ctrl+Y)" disabled>↪ Redo</button>
+      <button id="btn-copy-selected" class="btn-cat-edit">📋 Nusxalash</button>
+      <button id="btn-clear-selected" class="btn-cat-danger">Tanlanganlarni tozalash</button>
+    </div>
+
+    <div class="group">
+      <button id="btn-manage-quarters" class="btn-cat-plan">📅 Choraklar</button>
+      <button id="btn-manage-topics" class="btn-cat-plan">📚 Mavzular</button>
+      <button id="btn-bsb-chsb-hub" class="btn-cat-plan" title="BSB/CHSB ustunlari va doimiy qoidasi">📐 BSB/CHSB</button>
+      <button id="btn-paste-excel" class="btn-cat-data">📋 Excel’dan qo‘yish</button>
+      <button id="btn-import-excel" class="btn-cat-data">📥 Import (XLSX)</button>
+      <button id="btn-export-excel" class="btn-cat-data">📤 Export (XLSX)</button>
+      <button id="btn-open-settings" class="btn-cat-sys">⚙️ Sozlamalar</button>
+      <button id="btn-backup-json" class="btn-cat-sys">💾 Zaxira (JSON)</button>
+      <button id="btn-restore-json" class="btn-cat-sys">♻️ Tiklash (JSON)</button>
+      <button id="btn-download-html" class="btn-cat-sys">🔒 Muhrlangan HTML</button>
+    </div>
+
+    <input type="file" id="import-excel-input" accept=".xlsx,.xls" style="display:none" />
+    <input type="file" id="restore-json-input" accept=".json" style="display:none" />
+  </div>
+
+  <div class="quarter-bar">
+    <div id="quarter-summary" class="quarter-summary"></div>
+    <div id="stats-info" style="font-size:12px; font-weight:500; color:var(--muted);"></div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="journal-table" id="journal-table">
+      <thead>
+        <tr id="date-headers-row">
+          <th>t/r</th>
+          <th>F.I.Sh.</th>
+        </tr>
+        <tr id="lesson-types-row"></tr>
+        <tr id="max-scores-row"></tr>
+      </thead>
+      <tbody id="journal-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="status-bar">
+  Diqqat: Fan jurnali uchun Kundalik.kom jadvallari ham yaroqli! Katakni bosib baho (1–10), <b>s</b> (sababli/yo‘q) yoki <b>kq</b> (kech_qolgan) kiriting.Muallif: Urgut tuman 121-maktab Informatika va AT fani o`qituvchisi X.Saidov va  Gemeni. 27.12.20026
+</div>
+<footer>
+  Jurnal v3.12 (Clean Architecture) © 2026 | Faoliyat: Baholar / Davomat / Hisobot / Mavzular / Shablonlar
+</footer>
+
+<!-- Sozlamalar Modali -->
+<div id="settings-modal" class="modal-backdrop">
+  <div class="modal">
+    <h2>⚙️ Fan va sinflar sozlamalari</h2>
+    <label style="display:block; margin-bottom:8px; font-weight:600;">Fan nomi:
+      <input type="text" id="settings-subject" value="Informatika" style="width:100%; margin-top:4px;" />
+    </label>
+    <label style="display:block; margin-bottom:8px; font-weight:600;">Fan o‘qituvchisi F.I.Sh.:
+      <input type="text" id="settings-teacher" value="" placeholder="Masalan: Saidov Xursand" style="width:100%; margin-top:4px;" />
+    </label>
+    <div style="margin-bottom:8px; padding:8px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+      <strong>Joriy chorak:</strong> <span id="settings-current-quarter">I chorak</span>
+    </div>
+    <div style="font-weight:600; margin-top:10px;">Sinflarni tanlang:</div>
+    <div id="class-matrix" class="class-matrix"></div>
+    <div class="modal-actions">
+      <button id="btn-reset-settings" class="btn-danger">Tozalash</button>
+      <button id="btn-close-settings">Yopish</button>
+      <button id="btn-save-settings" class="btn-primary">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Choraklar Modali -->
+<div id="quarters-modal" class="modal-backdrop">
+  <div class="modal">
+    <h2>📅 Chorak sanalari va dars kunlari</h2>
+    <div id="quarters-current-class" style="margin-bottom:10px; padding:8px 12px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; font-size:13px; font-weight:600; color:#1e3a8a;">
+      Joriy sinf: - 8-"A"
+    </div>
+    <div id="quarters-grid" class="quarter-grid"></div>
+    <div class="modal-actions">
+      <button id="btn-close-quarters">Bekor qilish</button>
+      <button id="btn-save-quarters" class="btn-primary">Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mavzular Modali -->
+<div id="topics-modal" class="modal-backdrop">
+  <div class="modal" style="max-width: 940px;">
+    <h2 id="topics-modal-title">📚 Dars mavzulari</h2>
+    <div id="topics-quarter-tabs" class="topics-quarter-tabs" role="tablist">
+      <button type="button" class="topics-q-tab" data-tq="1">I chorak</button>
+      <button type="button" class="topics-q-tab" data-tq="2">II chorak</button>
+      <button type="button" class="topics-q-tab" data-tq="3">III chorak</button>
+      <button type="button" class="topics-q-tab" data-tq="4">IV chorak</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+      <button id="btn-add-topic" class="btn-primary">+ Mavzu qo‘shish</button>
+      <button id="btn-paste-topics" class="btn-success">📋 Excel’dan qo‘yish</button>
+      <button id="btn-import-topics">📥 Import (XLSX)</button>
+      <button id="btn-download-topics-tpl">Shablon (XLSX)</button>
+      <input type="file" id="import-topics-input" accept=".xlsx,.xls" style="display:none" />
+    </div>
+    <div style="max-height:72vh; overflow-y:auto;">
+      <table class="journal-table" id="topics-table">
+        <thead>
+          <tr><th>#</th><th>Sana</th><th>Mavzu</th><th>Uyga vazifa</th><th>Harakatlar</th></tr>
+        </thead>
+        <tbody id="topics-body"></tbody>
+      </table>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-close-topics">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Excel'dan qo'yish Modali -->
+<div id="paste-modal" class="modal-backdrop">
+  <div class="modal">
+    <h2>📋 Excel’dan baholarni qo‘yish</h2>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+      Excel’dan baholarni nusxalab (Ctrl+C), quyidagi maydonga qo‘ying (Ctrl+V). Qatorlar — o‘quvchilar, ustunlar — dars sanalari.
+    </p>
+    <textarea id="paste-textarea" rows="8" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;" placeholder="9&#9;8&#9;10&#10;7&#9;s&#9;9"></textarea>
+    <div style="margin-top:8px;">
+      <label>Boshlanish katagi:
+        <select id="paste-start-cell" style="margin-left:6px;"></select>
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-close-paste">Bekor qilish</button>
+      <button id="btn-apply-paste" class="btn-success">Qo‘yish</button>
+    </div>
+  </div>
+</div>
+
+<!-- O'quvchilar ro'yxatini Excel'dan qo'yish Modali -->
+<div id="paste-students-modal" class="modal-backdrop">
+  <div class="modal">
+    <h2>📋 O‘quvchilar ro‘yxatini Excel’dan qo‘yish</h2>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+      Excel’dan ism-familiyalar ustunini nusxalab (Ctrl+C), quyidagi maydonga qo‘ying (Ctrl+V). Har bir qator — bitta o‘quvchi.
+    </p>
+    <textarea id="paste-students-textarea" rows="10" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;" placeholder="Aliyev Vali&#10;Karimova Dilnoza&#10;Rahimov Sardor"></textarea>
+    <div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+      <label><input type="radio" name="paste-students-mode" value="replace" checked /> Mavjud ro‘yxatni almashtirish</label>
+      <label><input type="radio" name="paste-students-mode" value="append" /> Pastdan qo‘shish</label>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-close-paste-students">Bekor qilish</button>
+      <button id="btn-apply-paste-students" class="btn-success">Qo‘yish</button>
+    </div>
+  </div>
+</div>
+
+<!-- BSB / CHSB boshqaruv Modali (Ustunlar + Doimiy qoida) -->
+<div id="bsb-chsb-modal" class="modal-backdrop">
+  <div class="modal" style="max-width: 640px;">
+    <h2>📐 BSB / CHSB boshqaruvi</h2>
+
+    <div style="display:flex; gap:6px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:8px;">
+      <button type="button" id="tab-bsb-policy" class="btn-primary" style="padding:5px 12px;">Doimiy qoida (BSB + CHSB)</button>
+      <button type="button" id="tab-bsb-cols" style="padding:5px 12px;">Ustunlar (Qo‘shish / O‘chirish)</button>
+    </div>
+
+    <div id="panel-bsb-policy">
+      <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px; padding:8px 10px; background:#f8fafc; border:1px solid var(--border); border-radius:6px; font-size:13px;">
+        <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+          <input type="radio" name="policy-mode" value="1" checked />
+          <span><b>1 ta BSB (50 ball)</b> + 1 CHSB (40 ball) <small style="color:var(--muted);">(haftasiga 2 soatlik fan)</small></span>
+        </label>
+        <label style="cursor:pointer; display:flex; align-items:center; gap:5px;">
+          <input type="radio" name="policy-mode" value="2" />
+          <span><b>2 ta BSB (25+25)</b> + 1 CHSB (40 ball) <small style="color:var(--muted);">(haftasiga 3+ soatlik fan)</small></span>
+        </label>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; font-size:13px;">
+        <label id="lbl-policy-bsb1-max">BSB maks. ball:
+          <input type="number" id="policy-bsb1-max" value="50" min="1" max="100" style="width:100%; margin-top:4px;" />
+        </label>
+        <label id="lbl-policy-bsb2-max" style="display:none;">BSB-2 maks. ball:
+          <input type="number" id="policy-bsb2-max" value="25" min="1" max="100" style="width:100%; margin-top:4px;" />
+        </label>
+        <label>CHSB maks. ball:
+          <input type="number" id="policy-chsb-max" value="40" min="1" max="100" style="width:100%; margin-top:4px;" />
+        </label>
+        <label style="display:flex; align-items:flex-end; gap:6px; padding-bottom:6px;">
+          <input type="checkbox" id="policy-reorder-tail" checked />
+          <span>CHSB’ni oxiriga (BSB’dan keyin) joylashtir</span>
+        </label>
+      </div>
+      <div id="policy-dates-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; font-size:13px;">
+        <label id="lbl-policy-bsb1-col">BSB sana:
+          <select id="policy-bsb1-col" style="width:100%; margin-top:4px;"></select>
+        </label>
+        <label id="lbl-policy-bsb2-col" style="display:none;">BSB-2 sana:
+          <select id="policy-bsb2-col" style="width:100%; margin-top:4px;"></select>
+        </label>
+        <label>CHSB sana:
+          <select id="policy-chsb-col" style="width:100%; margin-top:4px;"></select>
+        </label>
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text); margin-bottom:8px;">
+        <input type="checkbox" id="policy-auto-save" checked />
+        <span>Ushbu sinf va chorak uchun qoidani saqlab qo‘yish (keyingi Import/ochishda ham qo‘llansin)</span>
+      </label>
+      <div class="modal-actions">
+        <button id="btn-close-bsb-modal-1">Yopish</button>
+        <button id="btn-apply-exam-policy" class="btn-primary">Qoidani qo‘llash</button>
+      </div>
+    </div>
+
+    <div id="panel-bsb-cols" style="display:none;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <button id="btn-add-bsb-col" class="btn-cat-plan">+ BSB ustun (FB dan oldin)</button>
+        <button id="btn-add-chsb-col" class="btn-cat-plan">+ CHSB ustun (FB dan oldin)</button>
+        <button id="btn-sync-topics-types" class="btn-cat-data">✨ Mavzulardan BSB/BSB1/BSB2/LI ni aniqlash</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+        <b>FB</b> ustunidan oldin turuvchi BSB / CHSB ustunlari (yaratish, tahrirlash, o‘chirish):
+      </p>
+      <div id="remove-extra-col-list" style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px;"></div>
+      <div class="modal-actions">
+        <button id="btn-close-bsb-modal-2">Yopish</button>
+        <button id="btn-edit-extra-col" class="btn-warning">✏️ Tahrirlash</button>
+        <button id="btn-confirm-remove-extra-col" class="btn-danger">🗑 O‘chirish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sealed-info-modal" class="modal-backdrop">
+  <div class="modal" style="max-width: 520px;">
+    <h2>🔒 Muhrlangan HTML saqlandi</h2>
+    <p id="sealed-info-text" style="font-size:14px; color:var(--text); margin:10px 0 14px; line-height:1.5;">
+      Barcha sinf, baho, mavzu va sozlamalar bilan muhrlangan HTML fayl yuklab olindi.
+    </p>
+    <div class="modal-actions">
+      <button id="btn-close-sealed-info" class="btn-primary">Yopish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mavzularni Excel'dan qo'yish Modali -->
+<div id="paste-topics-modal" class="modal-backdrop">
+  <div class="modal">
+    <h2>📋 Mavzularni Excel’dan qo‘yish</h2>
+    <p style="font-size:12px; color:var(--muted); margin-bottom:8px;">
+      Excel’dan <b>Sana | Mavzu | Uyga vazifa</b> (yoki <b>t/r | Sana | Mavzu | Uyga vazifa</b>) ustunlarini nusxalab (Ctrl+C) qo‘ying (Ctrl+V).
+    </p>
+    <textarea id="paste-topics-textarea" rows="10" style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;" placeholder="02.09.2026&#9;Kirish darsi&#9;Takrorlash&#10;04.09.2026&#9;Algoritmlar&#9;1-mashq"></textarea>
+    <div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+      <label><input type="radio" name="paste-topics-mode" value="append" checked /> Mavjud mavzularga qo‘shish</label>
+      <label><input type="radio" name="paste-topics-mode" value="replace" /> Hammasini almashtirish</label>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-close-paste-topics">Bekor qilish</button>
+      <button id="btn-apply-paste-topics" class="btn-success">Qo‘yish</button>
+    </div>
+  </div>
+</div>
+
+<div id="cell-context-menu" class="ctx-menu" role="menu">
+  <div class="ctx-header">
+    <div id="ctx-student" class="ctx-title">O‘quvchi</div>
+    <div id="ctx-meta" class="ctx-sub">Sana • Dars turi • Maks: 10</div>
+  </div>
+  <div id="ctx-presets"></div>
+  <div class="ctx-section">Davomat</div>
+  <div class="ctx-att-row">
+    <button type="button" class="ctx-btn" data-val="s">s — Sababli / Yo‘q</button>
+    <button type="button" class="ctx-btn" data-val="kq">kq — Kechikkan</button>
+  </div>
+  <div class="ctx-custom-row">
+    <input type="number" id="ctx-custom-val" min="0" max="100" step="0.5" placeholder="Boshqa ball..." />
+    <button type="button" id="ctx-custom-apply" class="btn-primary" style="padding:5px 10px;">OK</button>
+  </div>
+  <div class="ctx-actions">
+    <button type="button" id="ctx-clear-cell" class="btn-danger" style="padding:5px;">Tozalash</button>
+    <button type="button" id="ctx-stat-btn" style="padding:5px;">📊 Stat</button>
+    <button type="button" id="ctx-close-btn" style="padding:5px;">Yopish</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const OFFLINE_DATA = {"timestamp": 20261227130000, "storage": {"journalSettings": "{\"subject\": \"Informatika\", \"teacher\": \"Saidov Xursand\", \"classes\": [\"9a\", \"9b\", \"9v\", \"9g\", \"9d\", \"9e\", \"10a\", \"10b\", \"10v\", \"11a\", \"11b\", \"11v\"]}", "jurnal_last_quarter": "3", "jurnal_last_quarter_8a": "3", "topics_8a": "{\"1\": [], \"2\": [], \"3\": [{\"id\": 1, \"date\": \"18.01.2027\", \"topic\": \"Ma'lumotlar bazasi va jadvallar bilan ishlash\", \"homework\": \"1-mavzuni o'qish\"}, {\"id\": 2, \"date\": \"19.01.2027\", \"topic\": \"Jadvallarda ma'lumot turlari va kalit maydonlar\", \"homework\": \"2-mashq\"}, {\"id\": 3, \"date\": \"25.01.2027\", \"topic\": \"So'rovlar (Query) yaratish asoslari\", \"homework\": \"3-mashq\"}, {\"id\": 4, \"date\": \"26.01.2027\", \"topic\": \"BSB-1. Ma'lumotlar bazasi yaratish va so'rovlar\", \"homework\": \"Takrorlash\"}, {\"id\": 5, \"date\": \"01.02.2027\", \"topic\": \"Formalar (Form) va hisobotlar (Report)\", \"homework\": \"Forma tuzish\"}, {\"id\": 6, \"date\": \"02.02.2027\", \"topic\": \"Loyiha ishi (LI): Maktab kutubxonasi bazasi\", \"homework\": \"Loyihani yakunlash\"}, {\"id\": 7, \"date\": \"08.02.2027\", \"topic\": \"Python dasturlash tiliga kirish: ro'yxatlar\", \"homework\": \"Ro'yxat misollari\"}, {\"id\": 8, \"date\": \"09.02.2027\", \"topic\": \"Takrorlanuvchi algoritmlar (for, while)\", \"homework\": \"5 ta masala\"}, {\"id\": 9, \"date\": \"15.02.2027\", \"topic\": \"Funksiyalar va protseduralar\", \"homework\": \"Funksiya tuzish\"}, {\"id\": 10, \"date\": \"16.02.2027\", \"topic\": \"BSB-2. Python'da algoritmlar va funksiyalar\", \"homework\": \"Xatolar ustida ishlash\"}, {\"id\": 11, \"date\": \"22.02.2027\", \"topic\": \"Fayllar bilan ishlash va ma'lumotlarni tahlil qilish\", \"homework\": \"Takrorlash\"}, {\"id\": 12, \"date\": \"23.02.2027\", \"topic\": \"CHSB. III chorak yakuniy nazorat ishi\", \"homework\": \"Yakuniy takrorlash\"}], \"4\": []}", "jurnal_8a": "[{\"id\": 1, \"name\": \"Aliyev Vali\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"9\", \"8\", \"10\", \"\", \"9\", \"9\", \"8\", \"10\", \"9\", \"\", \"9\", \"\", \"22\", \"23\", \"36\"]}, \"4\": {\"grades\": []}}}, {\"id\": 2, \"name\": \"Karimova Dilnoza\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"10\", \"10\", \"9\", \"\", \"10\", \"10\", \"9\", \"10\", \"10\", \"\", \"10\", \"\", \"24\", \"25\", \"39\"]}, \"4\": {\"grades\": []}}}, {\"id\": 3, \"name\": \"Rahimov Sardor\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"7\", \"8\", \"6\", \"kq\", \"7\", \"8\", \"6\", \"7\", \"8\", \"\", \"7\", \"\", \"18\", \"17\", \"28\"]}, \"4\": {\"grades\": []}}}, {\"id\": 4, \"name\": \"Toshmatova Madina\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"9\", \"9\", \"8\", \"\", \"8\", \"9\", \"9\", \"8\", \"9\", \"\", \"9\", \"\", \"21\", \"22\", \"34\"]}, \"4\": {\"grades\": []}}}, {\"id\": 5, \"name\": \"Yusupov Jasur\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"s\", \"7\", \"8\", \"s\", \"kq\", \"7\", \"7\", \"8\", \"7\", \"s\", \"8\", \"kq\", \"\", \"\", \"27\"]}, \"4\": {\"grades\": []}}}, {\"id\": 6, \"name\": \"Nazarova Aziza\", \"quarters\": {\"1\": {\"grades\": []}, \"2\": {\"grades\": []}, \"3\": {\"grades\": [\"8\", \"9\", \"9\", \"\", \"9\", \"8\", \"10\", \"9\", \"8\", \"\", \"9\", \"\", \"23\", \"21\", \"35\"]}, \"4\": {\"grades\": []}}}]", "jurnal_extra_cols_8a_3": "[{\"label\": \"BSB1\", \"type\": \"BSB1\", \"max\": 25}, {\"label\": \"BSB2\", \"type\": \"BSB2\", \"max\": 25}, {\"label\": \"CHSB\", \"type\": \"CHSB\", \"max\": 40}]", "jurnal_lessontypes_8a_3": "[\"Dars\", \"Dars\", \"Dars\", \"BSB1\", \"Dars\", \"Li\", \"Dars\", \"Dars\", \"Dars\", \"BSB2\", \"Dars\", \"CHSB\", \"BSB1\", \"BSB2\", \"CHSB\"]", "jurnal_maxScores_8a_3": "[10, 10, 10, 25, 10, 10, 10, 10, 10, 25, 10, 40, 25, 25, 40]"}, "idb": {}};
+
+(function () {
+  "use strict";
+
+  const ALL_CLASSES = [
+    "5a","5b","5v","5g","5d","5e",
+    "6a","6b","6v","6g","6d","6e",
+    "7a","7b","7v","7g","7d","7e",
+    "8a","8b","8v","8g","8d","8e",
+    "9a","9b","9v","9g","9d","9e",
+    "10a","10b","10v","10g","10d","10e",
+    "11a","11b","11v","11g","11d","11e"
+  ];
+  const LESSON_TYPE_OPTIONS = ["Dars", "BSB", "BSB1", "BSB2", "Li", "CHSB"];
+  const DAY_NAMES = { 1: "Du", 2: "Se", 3: "Cho", 4: "Pa", 5: "Ju", 6: "Sha" };
+  const QUARTER_NAMES = { 1: "I chorak", 2: "II chorak", 3: "III chorak", 4: "IV chorak" };
+  const DEFAULT_QUARTERS = {
+    1: { startDate: "2026-09-02", endDate: "2026-11-04", days: [1, 2] },
+    2: { startDate: "2026-11-10", endDate: "2026-12-20", days: [1, 2] },
+    3: { startDate: "2027-01-18", endDate: "2027-03-27", days: [1, 2] },
+    4: { startDate: "2027-04-02", endDate: "2027-05-25", days: [1, 2] }
+  };
+
+  const state = {
+    subject: "Informatika",
+    teacher: "",
+    classes: ["9a","9b","9v","9g","9d","9e","10a","10b","10v","11a","11b","11v"],
+    currentClass: "8a",
+    currentQuarter: 1,
+    topicsModalQuarter: 1,
+    students: [],
+    filteredStudents: [],
+    dates: [],
+    lessonTypes: [],
+    maxScores: [],
+    quarterSettings: {},
+    selectedCells: new Set(),
+    selectionAnchor: null,
+    isDraggingSelection: false,
+    history: [],
+    historyIndex: -1,
+    MAX_HISTORY: 30
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function safeJSONParse(str, fallback) {
+    try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
+  }
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(msg, isError = false) {
+    const el = $("toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError ? "toast show error" : "toast show";
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2800);
+  }
+
+  function normalizeDate(val) {
+    if (val === null || val === undefined || val === "") return "";
+    if (typeof val === "number" || /^\d{5}$/.test(String(val).trim())) {
+      const serial = Number(val);
+      const utc = (serial - 25569) * 86400 * 1000;
+      const d = new Date(utc);
+      if (!isNaN(d.getTime())) {
+        return `${String(d.getUTCDate()).padStart(2, "0")}.${String(d.getUTCMonth() + 1).padStart(2, "0")}.${d.getUTCFullYear()}`;
+      }
+    }
+    const s = String(val).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      const [y, m, d] = s.split("-");
+      return `${d}.${m}.${y}`;
+    }
+    return s.replace(/\//g, ".");
+  }
+
+  function normalizeNameKey(name) {
+    let s = String(name || "").toLowerCase().trim();
+    const map = {
+      "а":"a","б":"b","в":"v","г":"g","д":"d","е":"e","ё":"yo","ж":"j","з":"z","и":"i","й":"y",
+      "к":"k","л":"l","м":"m","н":"n","о":"o","п":"p","р":"r","с":"s","т":"t","у":"u","ф":"f",
+      "х":"x","ц":"ts","ч":"ch","ш":"sh","щ":"sh","ъ":"","ы":"i","ь":"","э":"e","ю":"yu","я":"ya",
+      "ў":"o","қ":"q","ғ":"g","ҳ":"h","o‘":"o","o'":"o","g‘":"g","g'":"g","ʻ":"'","ʼ":"'","’":"'"
+    };
+    s = s.replace(/o‘|o'|g‘|g'|ў|қ|ғ|ҳ/g, m => map[m] || m);
+    let out = "";
+    for (const ch of s) out += (map[ch] !== undefined ? map[ch] : ch);
+    return out.replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function getTodayDMY() {
+    const now = new Date();
+    return `${String(now.getDate()).padStart(2, "0")}.${String(now.getMonth() + 1).padStart(2, "0")}.${now.getFullYear()}`;
+  }
+
+  function isTodayDate(val) {
+    const norm = normalizeDate(val);
+    return !!norm && norm === getTodayDMY();
+  }
+
+  function parseDayMonthToKey(val, fallbackMonth) {
+    if (val === null || val === undefined || val === "") return "";
+    const s = String(val).trim();
+    const m1 = s.match(/^(\d{1,2})[./-](\d{1,2})(?:[./-](\d{2,4}))?$/);
+    if (m1) {
+      const d = m1[1].padStart(2, "0");
+      const mo = m1[2].padStart(2, "0");
+      return `${d}.${mo}`;
+    }
+    if (/^\d{1,2}$/.test(s) && fallbackMonth) {
+      return `${s.padStart(2, "0")}.${fallbackMonth}`;
+    }
+    return "";
+  }
+
+  function parseDMY(str) {
+    const m = String(str).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+    if (!m) return null;
+    return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+  }
+
+  // ===== Choraklar bo'yicha Mavzular (migratsiya + saqlash) =====
+  function detectQuarterForDate(dateStr, quarterSettings, fallbackQuarter) {
+    const dt = parseDMY(normalizeDate(dateStr));
+    if (!dt || isNaN(dt.getTime())) return fallbackQuarter;
+    const t = dt.getTime();
+    const cfgMap = quarterSettings || state.quarterSettings || DEFAULT_QUARTERS;
+    for (let q = 1; q <= 4; q++) {
+      const cfg = cfgMap[q] || DEFAULT_QUARTERS[q];
+      const s = new Date(cfg.startDate + "T00:00:00");
+      const e = new Date(cfg.endDate + "T23:59:59");
+      if (!isNaN(s.getTime()) && !isNaN(e.getTime()) && t >= s.getTime() && t <= e.getTime()) {
+        return q;
+      }
+    }
+    return fallbackQuarter;
+  }
+
+  function loadTopicsByQuarter(classId = state.currentClass) {
+    const key = `topics_${classId}`;
+    const raw = safeJSONParse(localStorage.getItem(key), null);
+    const qCfg = safeJSONParse(localStorage.getItem(`jurnal_settings_${classId}`), DEFAULT_QUARTERS);
+    const fallbackQ = Number(state.currentQuarter) || 1;
+
+    if (Array.isArray(raw)) {
+      const migrated = { 1: [], 2: [], 3: [], 4: [] };
+      raw.forEach((item, idx) => {
+        const q = detectQuarterForDate(item?.date, qCfg, fallbackQ);
+        migrated[q].push({ ...item, id: item?.id || idx + 1 });
+      });
+      localStorage.setItem(key, JSON.stringify(migrated));
+      return migrated;
+    }
+
+    const out = { 1: [], 2: [], 3: [], 4: [] };
+    if (raw && typeof raw === "object") {
+      for (let q = 1; q <= 4; q++) {
+        out[q] = Array.isArray(raw[q]) ? raw[q].slice() : [];
+      }
+    }
+    return out;
+  }
+
+  function saveTopicsByQuarter(classId, map) {
+    const clean = {
+      1: Array.isArray(map?.[1]) ? map[1] : [],
+      2: Array.isArray(map?.[2]) ? map[2] : [],
+      3: Array.isArray(map?.[3]) ? map[3] : [],
+      4: Array.isArray(map?.[4]) ? map[4] : []
+    };
+    localStorage.setItem(`topics_${classId}`, JSON.stringify(clean));
+  }
+
+  function getTopicsList(quarter = state.topicsModalQuarter || state.currentQuarter) {
+    const q = Number(quarter) || 1;
+    const map = loadTopicsByQuarter(state.currentClass);
+    return map[q] || [];
+  }
+
+
+  function detectLessonTypeFromTopic(topicText) {
+    const t = String(topicText || "").trim();
+    if (!t) return null;
+    if (/\bCHSB\b/i.test(t)) return { type: "CHSB", max: 40 };
+    if (/\bBSB\s*[-_]?\s*1\b/i.test(t)) return { type: "BSB1", max: 25 };
+    if (/\bBSB\s*[-_]?\s*2\b/i.test(t)) return { type: "BSB2", max: 25 };
+    if (/\bBSB\b/i.test(t)) return { type: "BSB", max: 50 };
+    if (/\b(LI|L\.I\.|LOYIHA\s*ISHI|LABORATORIYA\s*ISHI)\b/i.test(t)) return { type: "Li", max: 10 };
+    return null;
+  }
+
+  function syncLessonTypesFromTopics(overwriteExisting = false) {
+    const topics = getTopicsList(state.currentQuarter);
+    if (!Array.isArray(topics) || !topics.length) return false;
+    const mapByDate = new Map();
+    topics.forEach(t => {
+      const d = normalizeDate(t?.date);
+      const det = detectLessonTypeFromTopic(t?.topic);
+      if (d && det) mapByDate.set(d, det);
+    });
+    if (!mapByDate.size) return false;
+
+    let changed = false;
+    state.dates.forEach((d, idx) => {
+      const norm = normalizeDate(d);
+      const det = mapByDate.get(norm);
+      if (!det) return;
+      const curType = state.lessonTypes[idx];
+      if (overwriteExisting || !curType || curType === "Dars") {
+        if (state.lessonTypes[idx] !== det.type) {
+          state.lessonTypes[idx] = det.type;
+          changed = true;
+        }
+        const curMax = Number(state.maxScores[idx]);
+        if (overwriteExisting || !curMax || curMax === 10) {
+          state.maxScores[idx] = det.max;
+          changed = true;
+        }
+      }
+    });
+    // BSB / BSB1 / BSB2 / CHSB sanasi ustunlarida ballar turmaydi — faqat "s" va "kq" qoladi
+    state.students.forEach(s => {
+      const g = s.quarters?.[state.currentQuarter]?.grades;
+      if (!Array.isArray(g)) return;
+      state.dates.forEach((d, idx) => {
+        const lt = state.lessonTypes[idx];
+        const isDate = /^\d{2}\.\d{2}\.\d{4}$/.test(String(d || ""));
+        if (isDate && ["BSB", "BSB1", "BSB2", "CHSB"].includes(lt)) {
+          const val = String(g[idx] ?? "").trim().toLowerCase();
+          if (val !== "" && val !== "s" && val !== "kq" && val !== "k") {
+            g[idx] = "";
+            changed = true;
+          }
+        }
+      });
+    });
+
+    return changed;
+  }
+
+  // ===== BSB / CHSB doimiy qoidasi (2 BSB x 25, 1 CHSB x 40) =====
+  function getExamPolicyKey(classId = state.currentClass, quarter = state.currentQuarter) {
+    return `jurnal_exam_policy_${classId}_${quarter}`;
+  }
+
+  function loadExamPolicy() {
+    return safeJSONParse(localStorage.getItem(getExamPolicyKey()), null);
+  }
+
+  function saveExamPolicy(policy) {
+    localStorage.setItem(getExamPolicyKey(), JSON.stringify(policy));
+  }
+
+  function applyExamPolicyToState(policy, showMsg = true) {
+    if (!policy || !state.dates.length) return;
+    const mode = Number(policy.mode) === 2 ? 2 : 1;
+    const bsb1Max = Math.max(1, Number(policy.bsb1Max) || (mode === 1 ? 50 : 25));
+    const bsb2Max = Math.max(1, Number(policy.bsb2Max) || 25);
+    const chsbMax = Math.max(1, Number(policy.chsbMax) || 40);
+    const reorderTail = policy.reorderTail !== false;
+
+    const findIdxByDate = (dateStr) => {
+      if (!dateStr) return -1;
+      const norm = normalizeDate(dateStr);
+      return state.dates.findIndex(d => normalizeDate(d) === norm || d === dateStr);
+    };
+
+    let idxBsb1 = findIdxByDate(policy.bsb1Date);
+    let idxBsb2 = mode === 2 ? findIdxByDate(policy.bsb2Date) : -1;
+    let idxChsb = findIdxByDate(policy.chsbDate);
+
+    // Avval barcha mavjud BSB/CHSB ustunlarni Darsga qaytaramiz (agar aniq tanlangan bo'lsa)
+    const used = new Set([idxBsb1, idxBsb2, idxChsb].filter(i => i >= 0));
+    if (used.size > 0) {
+      for (let i = 0; i < state.lessonTypes.length; i++) {
+        if (["BSB", "BSB1", "BSB2", "CHSB"].includes(state.lessonTypes[i]) && !used.has(i)) {
+          state.lessonTypes[i] = "Dars";
+          state.maxScores[i] = 10;
+        }
+      }
+    }
+
+    if (idxBsb1 >= 0) { state.lessonTypes[idxBsb1] = mode === 1 ? "BSB" : "BSB1"; state.maxScores[idxBsb1] = bsb1Max; }
+    if (mode === 2 && idxBsb2 >= 0) { state.lessonTypes[idxBsb2] = "BSB2"; state.maxScores[idxBsb2] = bsb2Max; }
+    if (idxChsb >= 0) { state.lessonTypes[idxChsb] = "CHSB"; state.maxScores[idxChsb] = chsbMax; }
+
+    // CHSB ni BSB lardan keyingi oxirgi o'ringa ko'chirish (ballar va meta bilan birga)
+    if (reorderTail && idxChsb >= 0) {
+      const targetPos = state.dates.length - 1;
+      if (idxChsb !== targetPos) {
+        const moveItem = (arr, from, to) => {
+          if (from < 0 || from >= arr.length) return;
+          const [item] = arr.splice(from, 1);
+          arr.splice(to, 0, item);
+        };
+        moveItem(state.dates, idxChsb, targetPos);
+        moveItem(state.lessonTypes, idxChsb, targetPos);
+        moveItem(state.maxScores, idxChsb, targetPos);
+        state.students.forEach(s => {
+          for (let q = 1; q <= 4; q++) {
+            const g = s.quarters?.[q]?.grades;
+            if (Array.isArray(g) && g.length > idxChsb) {
+              moveItem(g, idxChsb, targetPos);
+            }
+          }
+        });
+      }
+    }
+
+    saveLessonMeta();
+    saveStudents();
+    if (showMsg) showToast("BSB/CHSB qoidasi qo‘llandi");
+  }
+
+  // ===== Qo'shimcha alohida BSB/CHSB ustunlari (chorak bo'yicha) =====
+  function getExtraColsKey(classId = state.currentClass, quarter = state.currentQuarter) {
+    return `jurnal_extra_cols_${classId}_${quarter}`;
+  }
+
+  function loadExtraCols() {
+    const raw = safeJSONParse(localStorage.getItem(getExtraColsKey()), []);
+    return Array.isArray(raw) ? raw : [];
+  }
+
+  function saveExtraCols(list) {
+    localStorage.setItem(getExtraColsKey(), JSON.stringify(list));
+  }
+
+  // ===== IndexedDB =====
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open("SmartJournalDB", 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains("classes")) {
+          db.createObjectStore("classes");
+        }
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror = (e) => reject(e.target.error);
+    });
+  }
+
+  async function collectAllData() {
+    const storage = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      storage[k] = localStorage.getItem(k);
+    }
+    const idb = {};
+    try {
+      const db = await initDB();
+      await new Promise((resolve) => {
+        const tx = db.transaction("classes", "readonly");
+        const store = tx.objectStore("classes");
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cur = e.target.result;
+          if (cur) { idb[cur.key] = cur.value; cur.continue(); }
+          else resolve();
+        };
+        req.onerror = () => resolve();
+      });
+    } catch (_) {}
+    return { storage, idb };
+  }
+
+  // ===== LocalStorage I/O =====
+  function loadGlobalSettings() {
+    const saved = safeJSONParse(localStorage.getItem("journalSettings"), {});
+    if (saved.subject) state.subject = saved.subject;
+    if (saved.teacher) state.teacher = saved.teacher;
+    if (Array.isArray(saved.classes) && saved.classes.length) {
+      state.classes = saved.classes;
+    }
+    const hashClass = decodeURIComponent(window.location.hash.replace("#", "").trim());
+    if (hashClass && state.classes.includes(hashClass)) {
+      state.currentClass = hashClass;
+    } else {
+      state.currentClass = state.classes[0] || "8a";
+    }
+    const savedQ = Number(localStorage.getItem(`jurnal_last_quarter_${state.currentClass}`) || localStorage.getItem("jurnal_last_quarter") || 1);
+    state.currentQuarter = (savedQ >= 1 && savedQ <= 4) ? savedQ : 1;
+    state.topicsModalQuarter = state.currentQuarter;
+  }
+
+  function saveGlobalSettings() {
+    localStorage.setItem("journalSettings", JSON.stringify({
+      subject: state.subject,
+      teacher: state.teacher,
+      classes: state.classes
+    }));
+  }
+
+  function normalizeQuarterYear(q, dateStr, fallbackStr) {
+    const targetYear = (q === 1 || q === 2) ? "2026" : "2027";
+    if (!dateStr || typeof dateStr !== "string") return fallbackStr;
+    const m = dateStr.match(/^(\d{4})-(\d{2}-\d{2})$/);
+    if (!m) return fallbackStr;
+    const yr = Number(m[1]);
+    if (yr < 2026) return `${targetYear}-${m[2]}`;
+    return dateStr;
+  }
+
+  function loadQuarterSettings() {
+    const key = `jurnal_settings_${state.currentClass}`;
+    const saved = safeJSONParse(localStorage.getItem(key), null);
+    const merged = clone(DEFAULT_QUARTERS);
+    let migrated = false;
+
+    if (saved && typeof saved === "object" && Object.keys(saved).length) {
+      for (let q = 1; q <= 4; q++) {
+        if (saved[q] && typeof saved[q] === "object") {
+          const def = DEFAULT_QUARTERS[q];
+          const startDate = normalizeQuarterYear(q, saved[q].startDate, def.startDate);
+          const endDate = normalizeQuarterYear(q, saved[q].endDate, def.endDate);
+          if (startDate !== saved[q].startDate || endDate !== saved[q].endDate) migrated = true;
+          merged[q] = { ...def, ...saved[q], startDate, endDate };
+        }
+      }
+      state.quarterSettings = merged;
+      if (migrated) localStorage.setItem(key, JSON.stringify(state.quarterSettings));
+    } else {
+      state.quarterSettings = merged;
+      localStorage.setItem(key, JSON.stringify(state.quarterSettings));
+    }
+  }
+
+  function saveQuarterSettings() {
+    localStorage.setItem(`jurnal_settings_${state.currentClass}`, JSON.stringify(state.quarterSettings));
+  }
+// ===== Choraklar bo'yicha mustaqil o'quvchilar ro'yxati =====
+  function ensureStudentQuarterMeta(student, q, defaultActive = true) {
+    if (!student.quarters) student.quarters = {};
+    if (!student.quarters[q]) {
+      student.quarters[q] = { grades: [], active: defaultActive, order: 9999 };
+    } else {
+      if (!Array.isArray(student.quarters[q].grades)) student.quarters[q].grades = [];
+      if (typeof student.quarters[q].active !== "boolean") student.quarters[q].active = defaultActive;
+      if (typeof student.quarters[q].order !== "number") student.quarters[q].order = 9999;
+    }
+    return student.quarters[q];
+  }
+
+  function getQuarterStudents(quarter = state.currentQuarter) {
+    const q = Number(quarter) || 1;
+    return state.students
+      .map((s, idx) => {
+        const meta = ensureStudentQuarterMeta(s, q, true);
+        return { s, idx, active: meta.active !== false, order: meta.order ?? idx };
+      })
+      .filter(item => item.active)
+      .sort((a, b) => (a.order - b.order) || (a.idx - b.idx))
+      .map(item => item.s);
+  }
+
+  function createEmptyStudentQuarters(datesLen = state.dates.length, activeQuarter = null, activeOrder = 0) {
+    const quarters = {};
+    for (let q = 1; q <= 4; q++) {
+      const isAct = activeQuarter === null ? true : (q === Number(activeQuarter));
+      quarters[q] = {
+        grades: new Array(datesLen).fill(""),
+        active: isAct,
+        order: isAct ? activeOrder : 9999
+      };
+    }
+    return quarters;
+  }
+  function loadStudents() {
+    const raw = safeJSONParse(localStorage.getItem(`jurnal_${state.currentClass}`), null);
+    if (Array.isArray(raw) && raw.length) {
+      state.students = raw.map((s, idx) => {
+        const stu = {
+          id: Number(s.id) || idx + 1,
+          name: String(s.name || `O‘quvchi ${idx + 1}`),
+          quarters: s.quarters || {
+            1: { grades: Array.isArray(s.grades) ? [...s.grades] : [], active: true, order: idx },
+            2: { grades: [], active: true, order: idx },
+            3: { grades: [], active: true, order: idx },
+            4: { grades: [], active: true, order: idx }
+          }
+        };
+        for (let q = 1; q <= 4; q++) ensureStudentQuarterMeta(stu, q, true);
+        return stu;
+      });
+    } else {
+      state.students = Array.from({ length: 10 }, (_, i) => ({
+        id: i + 1,
+        name: `O‘quvchi ${i + 1}`,
+        quarters: { 1: { grades: [] }, 2: { grades: [] }, 3: { grades: [] }, 4: { grades: [] } }
+      }));
+    }
+  }
+
+  function saveStudents() {
+    localStorage.setItem(`jurnal_${state.currentClass}`, JSON.stringify(state.students));
+  }
+
+  function loadLessonMeta() {
+    const ltKey = `jurnal_lessontypes_${state.currentClass}_${state.currentQuarter}`;
+    const msKey = `jurnal_maxScores_${state.currentClass}_${state.currentQuarter}`;
+    state.lessonTypes = safeJSONParse(localStorage.getItem(ltKey), []);
+    state.maxScores = safeJSONParse(localStorage.getItem(msKey), []);
+  }
+
+  function saveLessonMeta() {
+    localStorage.setItem(`jurnal_lessontypes_${state.currentClass}_${state.currentQuarter}`, JSON.stringify(state.lessonTypes));
+    localStorage.setItem(`jurnal_maxScores_${state.currentClass}_${state.currentQuarter}`, JSON.stringify(state.maxScores));
+  }
+
+  function generateDates() {
+    const topics = getTopicsList(state.currentQuarter);
+    const topicDates = topics
+      .map(t => normalizeDate(t.date))
+      .filter(Boolean)
+      .sort((a, b) => {
+        const da = parseDMY(a), db = parseDMY(b);
+        return (da ? da.getTime() : 0) - (db ? db.getTime() : 0);
+      });
+
+    if (topicDates.length > 0) {
+      state.dates = [...new Set(topicDates)];
+    } else {
+      const cfg = state.quarterSettings[state.currentQuarter] || DEFAULT_QUARTERS[state.currentQuarter];
+      const start = new Date(cfg.startDate);
+      const end = new Date(cfg.endDate);
+      const days = Array.isArray(cfg.days) && cfg.days.length ? cfg.days.map(Number) : [1, 2];
+      const out = [];
+      if (!isNaN(start.getTime()) && !isNaN(end.getTime()) && start < end) {
+        const cur = new Date(start);
+        while (cur <= end) {
+          const dow = cur.getDay() === 0 ? 7 : cur.getDay();
+          if (days.includes(dow)) {
+            out.push(`${String(cur.getDate()).padStart(2, "0")}.${String(cur.getMonth() + 1).padStart(2, "0")}.${cur.getFullYear()}`);
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      }
+      state.dates = out;
+    }
+
+    // Mavzulardan BSB / BSB1 / BSB2 / CHSB aniqlash
+    syncLessonTypesFromTopics(false);
+
+    // Agar mavzularda BSB/BSB1/BSB2/CHSB bo‘lsa, FB dan chap tomonda ular uchun
+    // alohida ball ustunlarini avtomatik yaratish (agar hali qo‘shilmagan bo‘lsa)
+    let extraCols = loadExtraCols();
+    const detectedExams = [];
+    const seenExamLabels = new Set();
+    state.dates.forEach((d, idx) => {
+      const lt = state.lessonTypes[idx];
+      if (/^\d{2}\.\d{2}\.\d{4}$/.test(String(d || "")) && ["BSB", "BSB1", "BSB2", "CHSB"].includes(lt)) {
+        if (!seenExamLabels.has(lt)) {
+          seenExamLabels.add(lt);
+          const defaultMax = lt === "CHSB" ? 40 : (lt === "BSB" ? 50 : 25);
+          detectedExams.push({ label: lt, type: lt, max: Number(state.maxScores[idx]) || defaultMax });
+        }
+      }
+    });
+    const deletedFlag = localStorage.getItem(`jurnal_extra_cols_deleted_${state.currentClass}_${state.currentQuarter}`) === "1";
+    if (detectedExams.length > 0 && extraCols.length === 0 && !deletedFlag) {
+      extraCols = detectedExams;
+      saveExtraCols(extraCols);
+    }
+    extraCols.forEach(col => {
+      state.dates.push(col.label);
+    });
+
+    state.students.forEach(s => {
+      for (let q = 1; q <= 4; q++) {
+        if (!s.quarters[q]) s.quarters[q] = { grades: [] };
+        const arr = s.quarters[q].grades;
+        while (arr.length < state.dates.length) arr.push("");
+        if (arr.length > state.dates.length) arr.length = state.dates.length;
+      }
+    });
+
+    while (state.lessonTypes.length < state.dates.length) state.lessonTypes.push("Dars");
+    state.lessonTypes = state.lessonTypes.slice(0, state.dates.length);
+
+    while (state.maxScores.length < state.dates.length) {
+      const i = state.maxScores.length;
+      state.maxScores.push(state.lessonTypes[i] === "Dars" ? 10 : 50);
+    }
+    state.maxScores = state.maxScores.slice(0, state.dates.length);
+
+    const baseLen = state.dates.length - extraCols.length;
+    extraCols.forEach((col, i) => {
+      const idx = baseLen + i;
+      state.lessonTypes[idx] = col.type;
+      state.maxScores[idx] = col.max;
+    });
+
+    saveLessonMeta();
+    saveStudents();
+    const savedPolicy = loadExamPolicy();
+    if (savedPolicy && savedPolicy.autoSave) {
+      applyExamPolicyToState(savedPolicy, false);
+    }
+  }
+
+  // ===== Undo / Redo =====
+  function pushHistory() {
+    const snap = clone({
+      students: state.students,
+      lessonTypes: state.lessonTypes,
+      maxScores: state.maxScores
+    });
+    state.history = state.history.slice(0, state.historyIndex + 1);
+    state.history.push(snap);
+    if (state.history.length > state.MAX_HISTORY) state.history.shift();
+    state.historyIndex = state.history.length - 1;
+    updateUndoRedoUI();
+  }
+
+  function updateUndoRedoUI() {
+    $("btn-undo").disabled = state.historyIndex <= 0;
+    $("btn-redo").disabled = state.historyIndex >= state.history.length - 1;
+  }
+
+  function undo() {
+    if (state.historyIndex <= 0) return;
+    state.historyIndex--;
+    applySnapshot(state.history[state.historyIndex]);
+  }
+
+  function redo() {
+    if (state.historyIndex >= state.history.length - 1) return;
+    state.historyIndex++;
+    applySnapshot(state.history[state.historyIndex]);
+  }
+
+  function applySnapshot(snap) {
+    state.students = clone(snap.students);
+    state.lessonTypes = clone(snap.lessonTypes);
+    state.maxScores = clone(snap.maxScores);
+    saveStudents();
+    saveLessonMeta();
+    renderAll();
+    updateUndoRedoUI();
+    showToast("Holat tiklandi");
+  }
+
+  // ===== Hisoblash =====
+  function getFormativeAvg(student, quarter = state.currentQuarter) {
+    const grades = student.quarters[quarter]?.grades || [];
+    let sum = 0, count = 0;
+    grades.forEach((g, idx) => {
+      if (state.lessonTypes[idx] === "Dars") {
+        const n = parseFloat(g);
+        if (!isNaN(n) && n > 0 && n <= 10) { sum += n; count++; }
+      }
+    });
+    return count ? (sum / count) : 0;
+  }
+
+  function getSummativeSum(student, quarter = state.currentQuarter) {
+    const grades = student.quarters[quarter]?.grades || [];
+    let sum = 0;
+    grades.forEach((g, idx) => {
+      if (state.lessonTypes[idx] !== "Dars") {
+        const n = parseFloat(g);
+        if (!isNaN(n) && n > 0) sum += n;
+      }
+    });
+    return sum;
+  }
+
+  function getFinalGradeNum(fb, sb) {
+    const total = Math.min(100, fb + sb);
+    if (total >= 86) return "5";
+    if (total >= 66) return "4";
+    if (total >= 30) return "3";
+    return "";
+  }
+
+  function getGradeClass(val) {
+    const s = String(val || "").trim().toLowerCase();
+    if (!s) return "";
+    if (s === "s") return "grade-absent";
+    if (s === "kq" || s === "k") return "grade-late";
+    const n = Number(s);
+    if (!isNaN(n)) {
+      if (n >= 9) return "grade-excellent";
+      if (n >= 6) return "grade-good";
+      if (n >= 4) return "grade-satisfactory";
+      if (n >= 1) return "grade-poor";
+    }
+    return "";
+  }
+
+  // ===== Render =====
+  function renderHeader() {
+    $("class-title").textContent = `${state.currentClass} sinfi — ${state.subject} Jurnali`;
+    $("quarter-title").textContent = `Fan o‘qituvchisi: ${state.teacher || "—"}`;
+
+    const nav = $("class-nav");
+    nav.innerHTML = "";
+    const todayDow = new Date().getDay() === 0 ? 7 : new Date().getDay();
+
+    state.classes.forEach(cls => {
+      const a = document.createElement("a");
+      a.href = `#${cls}`;
+      a.textContent = cls;
+      if (cls === state.currentClass) a.classList.add("active");
+      const cfg = safeJSONParse(localStorage.getItem(`jurnal_settings_${cls}`), DEFAULT_QUARTERS);
+      if (cfg[state.currentQuarter]?.days?.map(Number).includes(todayDow)) {
+        a.classList.add("active-today");
+      }
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        changeClass(cls);
+      });
+      nav.appendChild(a);
+    });
+
+    const sel = $("class-select");
+    sel.innerHTML = state.classes.map(c => `<option value="${c}" ${c === state.currentClass ? "selected" : ""}>${c}</option>`).join("");
+    $("quarter-select").value = String(state.currentQuarter);
+  }
+
+function renderQuarterSummary() {
+    const box = $("quarter-summary");
+    box.innerHTML = "";
+    for (let q = 1; q <= 4; q++) {
+      const card = document.createElement("div");
+      card.className = `quarter-card ${q === state.currentQuarter ? "active" : ""}`;
+      const qStudents = getQuarterStudents(q);
+      const qTypes = q === state.currentQuarter
+        ? state.lessonTypes
+        : safeJSONParse(localStorage.getItem(`jurnal_lessontypes_${state.currentClass}_${q}`), []);
+      let total = 0, cnt = 0;
+      qStudents.forEach(s => {
+        (s.quarters[q]?.grades || []).forEach((g, idx) => {
+          const lType = qTypes[idx] || "Dars";
+          if (lType !== "Dars") return;
+          const n = parseFloat(g);
+          if (!isNaN(n) && n > 0 && n <= 10) { total += n; cnt++; }
+        });
+      });
+      card.innerHTML = `<strong>${q}-chorak (${qStudents.length} o‘q.)</strong>: ${cnt ? `(${(total / cnt).toFixed(1)}&nbsp;&nbsp;/&nbsp;&nbsp;${cnt})` : "—"}`;
+      card.addEventListener("click", () => changeQuarter(q));
+      box.appendChild(card);
+    }
+
+    const curStudents = getQuarterStudents(state.currentQuarter);
+    let sCnt = 0, kqCnt = 0, b5 = 0, b4 = 0, b3 = 0, graded = 0;
+    curStudents.forEach(s => {
+      const grades = s.quarters[state.currentQuarter]?.grades || [];
+      grades.forEach(g => {
+        const v = String(g || "").trim().toLowerCase();
+        if (v === "s") sCnt++;
+        else if (v === "kq" || v === "k") kqCnt++;
+      });
+      const fb = getFormativeAvg(s);
+      const sb = getSummativeSum(s);
+      const baho = getFinalGradeNum(fb, sb);
+      if (baho) {
+        graded++;
+        if (baho === "5") b5++;
+        else if (baho === "4") b4++;
+        else if (baho === "3") b3++;
+      }
+    });
+    const qPercent = curStudents.length ? Math.round(((b5 + b4) / curStudents.length) * 100) : 0;
+    $("stats-info").textContent =
+      `O‘quvchilar: ${curStudents.length} ta | Darslar: ${state.dates.length} ta | Tanlangan: ${state.selectedCells.size} | ` +
+      `s: ${sCnt} | kq: ${kqCnt} | Baholangan: ${graded} (5:${b5}, 4:${b4}, 3:${b3}) | Sifat: ${qPercent}%`;
+  }
+
+  function renderTable() {
+    const dateRow = $("date-headers-row");
+    const typeRow = $("lesson-types-row");
+    const maxRow = $("max-scores-row");
+    const body = $("journal-body");
+
+    dateRow.innerHTML = `<th>t/r</th><th>F.I.Sh.</th>` +
+      state.dates.map(d => isTodayDate(d)
+        ? `<th class="today-col" title="Bugungi dars">${d} <span class="today-badge">bugun</span></th>`
+        : `<th>${d}</th>`).join("") +
+      `<th>FB</th><th>SB</th><th>Baho</th>`;
+
+    typeRow.innerHTML = `<th></th><th>Dars turi</th>`;
+    state.dates.forEach((_, idx) => {
+      const th = document.createElement("th");
+      const sel = document.createElement("select");
+      sel.className = "lesson-type-select";
+      LESSON_TYPE_OPTIONS.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt;
+        o.textContent = opt;
+        if (opt === state.lessonTypes[idx]) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", () => {
+        pushHistory();
+        state.lessonTypes[idx] = sel.value;
+        if (sel.value === "Dars") state.maxScores[idx] = 10;
+        else if (sel.value === "CHSB") state.maxScores[idx] = 40;
+        else state.maxScores[idx] = 50;
+        saveLessonMeta();
+        renderTable();
+      });
+      th.appendChild(sel);
+      typeRow.appendChild(th);
+    });
+    typeRow.insertAdjacentHTML("beforeend", `<th></th><th></th><th></th>`);
+
+    maxRow.innerHTML = `<th></th><th>Maks. ball</th>`;
+    state.dates.forEach((_, idx) => {
+      const th = document.createElement("th");
+      const inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = 1;
+      inp.max = 100;
+      inp.className = "max-score-input";
+      inp.value = state.maxScores[idx];
+      inp.addEventListener("change", () => {
+        pushHistory();
+        state.maxScores[idx] = Math.max(1, parseInt(inp.value, 10) || 10);
+        saveLessonMeta();
+      });
+      th.appendChild(inp);
+      maxRow.appendChild(th);
+    });
+    maxRow.insertAdjacentHTML("beforeend", `<th></th><th></th><th></th>`);
+
+    const qStudents = getQuarterStudents(state.currentQuarter);
+ const q = $("search-input").value.trim().toLowerCase();
+ state.filteredStudents = q
+   ? qStudents.filter(s => s.name.toLowerCase().includes(q))
+   : [...qStudents];
+
+    body.innerHTML = "";
+    state.filteredStudents.forEach((s, i) => {
+      const tr = document.createElement("tr");
+      const tdIdx = document.createElement("td");
+      tdIdx.textContent = i + 1;
+      tr.appendChild(tdIdx);
+
+      const tdName = document.createElement("td");
+      tdName.className = "student-name";
+      tdName.textContent = s.name;
+      tdName.title = "Nomni tahrirlash uchun 2 marta bosing";
+      tdName.addEventListener("dblclick", () => {
+        const next = prompt("O‘quvchi F.I.Sh.:", s.name);
+        if (next && next.trim()) {
+          pushHistory();
+          s.name = next.trim();
+          saveStudents();
+          renderTable();
+        }
+      });
+      tr.appendChild(tdName);
+
+      const grades = s.quarters[state.currentQuarter].grades;
+      state.dates.forEach((date, j) => {
+        const td = document.createElement("td");
+        td.className = "editable";
+        const val = grades[j] ?? "";
+        td.textContent = val;
+        const cls = getGradeClass(val);
+        if (cls) td.classList.add(cls);
+        const key = `${s.id}-${j}`;
+        if (state.selectedCells.has(key)) td.classList.add("selected");
+
+        td.dataset.row = i;
+        td.dataset.col = j;
+        td.dataset.key = key;
+
+        td.addEventListener("mousedown", (e) => {
+          if (e.button !== 0) return;
+          if (e.shiftKey && state.selectionAnchor) {
+            e.preventDefault();
+            selectCellRange(state.selectionAnchor.row, state.selectionAnchor.col, i, j);
+            renderQuarterSummary();
+            return;
+          }
+          if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            if (state.selectedCells.has(key)) state.selectedCells.delete(key);
+            else state.selectedCells.add(key);
+            state.selectionAnchor = { row: i, col: j };
+            td.classList.toggle("selected");
+            renderQuarterSummary();
+            return;
+          }
+          state.isDraggingSelection = true;
+          state.dragMoved = false;
+          state.selectionAnchor = { row: i, col: j };
+        });
+
+        td.addEventListener("mouseenter", () => {
+          if (!state.isDraggingSelection || !state.selectionAnchor) return;
+          if (state.selectionAnchor.row !== i || state.selectionAnchor.col !== j) {
+            state.dragMoved = true;
+            document.getElementById("journal-table").classList.add("is-dragging");
+            selectCellRange(state.selectionAnchor.row, state.selectionAnchor.col, i, j);
+            renderQuarterSummary();
+          }
+        });
+
+        td.addEventListener("click", (e) => {
+          if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+          if (state.dragMoved) {
+            state.dragMoved = false;
+            return;
+          }
+          openCellContextMenu(e, s, j, date, grades);
+        });
+        tr.appendChild(td);
+      });
+
+      const fb = getFormativeAvg(s);
+      const sb = getSummativeSum(s);
+      const baho = getFinalGradeNum(fb, sb);
+
+      tr.insertAdjacentHTML("beforeend",
+        `<td class="calc-col">${fb ? fb.toFixed(1) : ""}</td>` +
+        `<td class="calc-col">${sb ? sb.toFixed(0) : ""}</td>` +
+        `<td class="${baho ? "baho-" + baho : ""}">${baho}</td>`
+      );
+      body.appendChild(tr);
+    });
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderQuarterSummary();
+    renderTable();
+  }
+
+  function selectCellRange(r1, c1, r2, c2) {
+    const minR = Math.min(r1, r2), maxR = Math.max(r1, r2);
+    const minC = Math.min(c1, c2), maxC = Math.max(c1, c2);
+    state.selectedCells.clear();
+    for (let r = minR; r <= maxR; r++) {
+      const stu = state.filteredStudents[r];
+      if (!stu) continue;
+      for (let c = minC; c <= maxC; c++) {
+        state.selectedCells.add(`${stu.id}-${c}`);
+      }
+    }
+    document.querySelectorAll("#journal-body td.editable").forEach(cell => {
+      if (state.selectedCells.has(cell.dataset.key)) cell.classList.add("selected");
+      else cell.classList.remove("selected");
+    });
+  }
+
+  function clearSelectedCells() {
+    if (!state.selectedCells.size) {
+      showToast("Avval kataklarni belgilang (sichqoncha bilan tortib, Shift+Click yoki Ctrl+Click)", true);
+      return;
+    }
+    pushHistory();
+    state.selectedCells.forEach(key => {
+      const [sid, j] = key.split("-").map(Number);
+      const s = state.students.find(x => x.id === sid);
+      if (s && s.quarters[state.currentQuarter]) {
+        s.quarters[state.currentQuarter].grades[j] = "";
+      }
+    });
+    const clearedCount = state.selectedCells.size;
+    state.selectedCells.clear();
+    state.selectionAnchor = null;
+    saveStudents();
+    renderAll();
+    showToast(`${clearedCount} ta katak tozalandi`);
+  }
+
+  async function copySelectedCells() {
+    if (!state.selectedCells.size) {
+      showToast("Avval nusxalash uchun kataklarni belgilang", true);
+      return;
+    }
+    const rowMap = new Map();
+    state.selectedCells.forEach(key => {
+      const [sid, c] = key.split("-").map(Number);
+      const rIdx = state.filteredStudents.findIndex(s => s.id === sid);
+      if (rIdx === -1) return;
+      if (!rowMap.has(rIdx)) rowMap.set(rIdx, []);
+      rowMap.get(rIdx).push(c);
+    });
+    const sortedRows = [...rowMap.keys()].sort((a, b) => a - b);
+    const allCols = [...new Set([...rowMap.values()].flat())].sort((a, b) => a - b);
+    if (!sortedRows.length || !allCols.length) {
+      showToast("Nusxalash uchun kataklar topilmadi", true);
+      return;
+    }
+    const minC = allCols[0], maxC = allCols[allCols.length - 1];
+    const lines = sortedRows.map(rIdx => {
+      const stu = state.filteredStudents[rIdx];
+      const grades = stu.quarters[state.currentQuarter]?.grades || [];
+      const rowCols = new Set(rowMap.get(rIdx));
+      const cells = [];
+      for (let c = minC; c <= maxC; c++) {
+        cells.push(rowCols.has(c) ? (grades[c] ?? "") : "");
+      }
+      return cells.join("\t");
+    });
+    const tsv = lines.join("\n");
+    const copiedCount = state.selectedCells.size;
+    try {
+      await navigator.clipboard.writeText(tsv);
+      showToast(`${copiedCount} ta katak nusxalandi (Excel’ga Ctrl+V qiling)`);
+    } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = tsv;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`${copiedCount} ta katak nusxalandi (Excel’ga Ctrl+V qiling)`);
+    }
+    clearTimeout(copySelectedCells._clearTimer);
+    copySelectedCells._clearTimer = setTimeout(() => {
+      state.selectedCells.clear();
+      state.selectionAnchor = null;
+      document.querySelectorAll("#journal-body td.selected").forEach(c => c.classList.remove("selected"));
+      renderQuarterSummary();
+    }, 1000);
+  }
+
+  function changeClass(cls) {
+    if (!cls || cls === state.currentClass) return;
+    state.currentClass = cls;
+    state.selectedCells.clear();
+    window.location.hash = encodeURIComponent(cls);
+    loadQuarterSettings();
+    loadStudents();
+    loadLessonMeta();
+    generateDates();
+    state.topicsModalQuarter = state.currentQuarter;
+    state.history = [];
+    state.historyIndex = -1;
+    pushHistory();
+    renderAll();
+  }
+
+  function changeQuarter(q) {
+    const nq = Number(q) || 1;
+    state.currentQuarter = (nq >= 1 && nq <= 4) ? nq : 1;
+    state.topicsModalQuarter = state.currentQuarter;
+    localStorage.setItem("jurnal_last_quarter", String(state.currentQuarter));
+    localStorage.setItem(`jurnal_last_quarter_${state.currentClass}`, String(state.currentQuarter));
+    state.selectedCells.clear();
+    loadLessonMeta();
+    generateDates();
+    renderAll();
+  }
+
+  let ctxTarget = null;
+
+  function setCellValue(student, di, rawVal) {
+    const lessonType = state.lessonTypes?.[di] || "Dars";
+    const isExamDateCol = ["BSB", "BSB1", "BSB2", "CHSB"].includes(lessonType) && /^\d{2}\.\d{2}\.\d{4}$/.test(String(state.dates?.[di] || ""));
+    const cleaned = String(rawVal ?? "").trim().toLowerCase();
+
+    if (isExamDateCol) {
+      if (cleaned !== "" && cleaned !== "s" && cleaned !== "kq" && cleaned !== "k") {
+        showToast(`${lessonType} sanasi ustuniga faqat "s" yoki "kq" kiritiladi. Ballni alohida ustunga qo‘ying.`, true);
+        return false;
+      }
+    } else {
+      const max = state.maxScores[di] || (lessonType === "CHSB" ? 40 : (lessonType === "Dars" ? 10 : 50));
+      if (cleaned !== "" && cleaned !== "s" && cleaned !== "kq" && cleaned !== "k") {
+        const num = Number(cleaned);
+        if (isNaN(num) || num < 0 || num > max) {
+          showToast(`Qiymat 0–${max} oralig‘ida yoki s / kq bo‘lishi kerak!`, true);
+          return false;
+        }
+      }
+    }
+    const finalVal = cleaned === "k" ? "kq" : cleaned;
+    pushHistory();
+    student.quarters[state.currentQuarter].grades[di] = finalVal;
+    saveStudents();
+    renderTable();
+    renderQuarterSummary();
+    return true;
+  }
+
+  function openCellContextMenu(e, student, di, date, grades) {
+    const menu = $("cell-context-menu");
+    const lType = state.lessonTypes[di] || "Dars";
+    const max = state.maxScores[di] || (lType === "CHSB" ? 40 : (lType === "Dars" ? 10 : 50));
+    ctxTarget = { student, di, date, grades, max, lType };
+
+    $("ctx-student").textContent = student.name;
+    $("ctx-meta").textContent = `${date} • ${lType} • Maks: ${max}`;
+    $("ctx-custom-val").max = String(max);
+    $("ctx-custom-val").value = grades[di] || "";
+
+    const presets = $("ctx-presets");
+    if (lType === "Dars") {
+      presets.innerHTML = `
+        <div class="ctx-section">Tezkor baholar (1–10)</div>
+        <div class="ctx-grid-5">
+          ${[10,9,8,7,6,5,4,3,2,1].map(n => {
+            const cls = n >= 9 ? "b5" : n >= 6 ? "b4" : n >= 4 ? "b3" : "b2";
+            return `<button type="button" class="ctx-btn ${cls}" data-val="${n}">${n}</button>`;
+          }).join("")}
+        </div>`;
+    } else {
+      const arr = Array.from({ length: max }, (_, i) => max - i);
+      presets.innerHTML = `
+        <div class="ctx-section">${lType} ballari (1–${max})</div>
+        <div class="ctx-grid-6">
+          ${arr.map(n => {
+            const ratio = n / max;
+            const cls = ratio >= 0.86 ? "b5" : ratio >= 0.66 ? "b4" : ratio >= 0.3 ? "b3" : "b2";
+            return `<button type="button" class="ctx-btn ${cls}" data-val="${n}">${n}</button>`;
+          }).join("")}
+        </div>`;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    let left = Math.min(window.innerWidth - 325, Math.max(8, rect.left));
+    let top = Math.min(window.innerHeight - 440, Math.max(8, rect.bottom + 4));
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+    menu.classList.add("open");
+  }
+
+  function closeContextMenu() {
+    $("cell-context-menu")?.classList.remove("open");
+    ctxTarget = null;
+  }
+
+  function openModal(id) { $(id).classList.add("open"); }
+  function closeModal(id) { $(id).classList.remove("open"); }
+
+  function openSettingsModal() {
+    $("settings-subject").value = state.subject;
+    $("settings-teacher").value = state.teacher || "";
+    if ($("settings-current-quarter")) {
+      $("settings-current-quarter").textContent = QUARTER_NAMES[state.currentQuarter] || `${state.currentQuarter}-chorak`;
+    }
+    const matrix = $("class-matrix");
+    matrix.innerHTML = ALL_CLASSES.map(c =>
+      `<label><input type="checkbox" class="cls-cb" value="${c}" ${state.classes.includes(c) ? "checked" : ""}/> ${c}</label>`
+    ).join("");
+    openModal("settings-modal");
+  }
+
+  function formatClassBadge(cls) {
+    const s = String(cls || "").trim();
+    const m = s.match(/^(\d+)([a-zA-Zа-яА-ЯёЁўқғҳʻʼ’']+)$/);
+    if (m) return `${m[1]}-"${m[2].toUpperCase()}"`;
+    return s;
+  }
+
+  function openQuartersModal() {
+    if ($("quarters-current-class")) {
+      $("quarters-current-class").textContent = `Joriy sinf: - ${formatClassBadge(state.currentClass)}`;
+    }
+    const grid = $("quarters-grid");
+    grid.innerHTML = "";
+    for (let q = 1; q <= 4; q++) {
+      const cfg = state.quarterSettings[q] || DEFAULT_QUARTERS[q];
+      const box = document.createElement("div");
+      box.className = "quarter-box";
+      box.innerHTML = `
+        <strong>${QUARTER_NAMES[q]}</strong>
+        <div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+          <input type="date" id="q-start-${q}" value="${cfg.startDate}" />
+          <input type="date" id="q-end-${q}" value="${cfg.endDate}" />
+        </div>
+        <div class="days-row">
+          ${Object.entries(DAY_NAMES).map(([num, label]) =>
+            `<label><input type="checkbox" class="q-day-${q}" value="${num}" ${cfg.days.map(Number).includes(Number(num)) ? "checked" : ""}/> ${label}</label>`
+          ).join("")}
+        </div>
+      `;
+      grid.appendChild(box);
+    }
+    openModal("quarters-modal");
+  }
+
+  function renderTopicsQuarterTabs(activeQ) {
+    document.querySelectorAll("#topics-quarter-tabs .topics-q-tab").forEach(btn => {
+      const q = Number(btn.dataset.tq);
+      const isActive = q === Number(activeQ);
+      btn.classList.toggle("active", isActive);
+      btn.setAttribute("aria-selected", String(isActive));
+    });
+  }
+
+  function renderTopicsModal(quarter = state.topicsModalQuarter || state.currentQuarter) {
+    const q = Number(quarter) || 1;
+    state.topicsModalQuarter = q;
+    renderTopicsQuarterTabs(q);
+
+    $("topics-modal-title").textContent = `📚 ${state.currentClass} — Dars mavzulari (${QUARTER_NAMES[q]})`;
+    const map = loadTopicsByQuarter(state.currentClass);
+    const topics = map[q] || [];
+    const tbody = $("topics-body");
+    tbody.innerHTML = "";
+
+    if (!topics.length) {
+      tbody.innerHTML = `<tr><td colspan="5" style="padding:16px; color:var(--muted);">${QUARTER_NAMES[q]} uchun mavzular yo‘q.</td></tr>`;
+      return;
+    }
+
+    topics.forEach((t, idx) => {
+      const tr = document.createElement("tr");
+      const todayMatch = isTodayDate(t.date);
+      if (todayMatch) tr.className = "today-row";
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td style="white-space:nowrap;">${escapeHtml(normalizeDate(t.date))}${todayMatch ? ' <span class="today-badge">bugun</span>' : ''}</td>
+        <td style="text-align:left;">${escapeHtml(t.topic || "")}</td>
+        <td style="text-align:left;">${escapeHtml(t.homework || "")}</td>
+        <td>
+          <button class="btn-warning" data-edit="${idx}" style="padding:1px 6px;">✏️</button>
+          <button class="btn-danger" data-del="${idx}" style="padding:1px 6px;">🗑️</button>
+        </td>
+      `;
+      tr.querySelector("[data-edit]").addEventListener("click", () => {
+        const d = prompt("Sana (DD.MM.YYYY):", normalizeDate(t.date));
+        if (d === null) return;
+        const tp = prompt("Mavzu:", t.topic || "");
+        if (tp === null) return;
+        const hw = prompt("Uyga vazifa:", t.homework || "");
+        const freshMap = loadTopicsByQuarter(state.currentClass);
+        freshMap[q][idx] = { id: t.id || idx + 1, date: normalizeDate(d), topic: tp, homework: hw || "" };
+        saveTopicsByQuarter(state.currentClass, freshMap);
+        generateDates();
+        renderTopicsModal(q);
+        renderAll();
+      });
+      tr.querySelector("[data-del]").addEventListener("click", () => {
+        if (!confirm("Ushbu mavzuni o‘chirasizmi?")) return;
+        const freshMap = loadTopicsByQuarter(state.currentClass);
+        freshMap[q].splice(idx, 1);
+        saveTopicsByQuarter(state.currentClass, freshMap);
+        generateDates();
+        renderTopicsModal(q);
+        renderAll();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function openPasteModal() {
+    const sel = $("paste-start-cell");
+    sel.innerHTML = "";
+    const qStudents = getQuarterStudents(state.currentQuarter);
+    const maxS = Math.min(qStudents.length, 5);
+    const maxD = Math.min(state.dates.length, 5);
+    for (let i = 0; i < maxS; i++) {
+      for (let j = 0; j < maxD; j++) {
+        sel.insertAdjacentHTML("beforeend", `<option value="${i}-${j}">${qStudents[i].name} — ${state.dates[j]}</option>`);
+      }
+    }
+    if (!sel.options.length) sel.innerHTML = `<option value="0-0">Boshlanish (0,0)</option>`;
+    openModal("paste-modal");
+  }
+
+  function handleImportExcel(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (typeof XLSX === "undefined") {
+      showToast("XLSX kutubxonasi yuklanmagan!", true);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+        const ws = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+        const q = state.currentQuarter;
+
+        const isKundalik =
+          String(rows[8]?.[1] || "").toLowerCase().includes("ism") ||
+          /^\d+$/.test(String(rows[10]?.[0] || "").trim()) ||
+          String(rows[0]?.[0] || "").includes("next_part");
+
+        const prevByKey = new Map();
+        state.students.forEach(s => {
+          const k = normalizeNameKey(s.name);
+          if (k) prevByKey.set(k, s);
+        });
+
+        const importedStudents = [];
+
+        if (isKundalik) {
+          const monthRow = rows[6] || [];
+          const dayRow = rows[7] || [];
+          const maxRow = rows[8] || [];
+
+          let curMonth = "";
+          const colMeta = [];
+          const maxCol = Math.max(monthRow.length, dayRow.length, rows[10]?.length || 0);
+          for (let c = 3; c < maxCol; c++) {
+            const mText = String(monthRow[c] || "").trim().toLowerCase();
+            if (mText.includes("noyabr")) curMonth = "11";
+            else if (mText.includes("dekabr")) curMonth = "12";
+            else if (mText.includes("yanvar")) curMonth = "01";
+            else if (mText.includes("fevral")) curMonth = "02";
+            else if (mText.includes("mart")) curMonth = "03";
+            else if (mText.includes("aprel")) curMonth = "04";
+            else if (mText.includes("may")) curMonth = "05";
+            else if (mText.includes("sentyabr")) curMonth = "09";
+            else if (mText.includes("oktyabr")) curMonth = "10";
+
+            const hdrLabel = String(monthRow[c] || "").trim().toLowerCase();
+            const dayVal = String(dayRow[c] || "").trim().toLowerCase();
+            const maxVal = Number(maxRow[c]);
+
+            if (hdrLabel === "fb" || hdrLabel === "ballar" || hdrLabel.includes("tavsiya") || hdrLabel.includes("chorak") || hdrLabel.includes("yarim yillik")) {
+              colMeta.push({ col: c, kind: "skip" });
+              continue;
+            }
+            if (dayVal === "bsb" || hdrLabel.includes("bsb")) {
+              colMeta.push({ col: c, kind: "bsb", max: (!isNaN(maxVal) && maxVal > 0) ? maxVal : 50 });
+              continue;
+            }
+            if (dayVal === "chsb" || hdrLabel.includes("chsb")) {
+              colMeta.push({ col: c, kind: "chsb", max: (!isNaN(maxVal) && maxVal > 0) ? maxVal : 40 });
+              continue;
+            }
+            const dmKey = parseDayMonthToKey(dayRow[c], curMonth);
+            if (dmKey) {
+              colMeta.push({ col: c, kind: "lesson", dmKey, max: (!isNaN(maxVal) && maxVal > 0) ? maxVal : 10 });
+            } else {
+              colMeta.push({ col: c, kind: "skip" });
+            }
+          }
+
+          const activeCols = colMeta.filter(m => m.kind !== "skip");
+          const importedDates = activeCols.map(m => {
+            if (m.kind === "lesson") {
+              const found = state.dates.find(d => d.startsWith(m.dmKey + "."));
+              return found || (m.dmKey + ".2026");
+            }
+            if (m.kind === "bsb") return "BSB";
+            return "CHSB";
+          });
+
+          const existingDM = state.dates.map(d => d.slice(0, 5));
+          const sameDates = existingDM.length === importedDates.length &&
+            existingDM.every((dm, idx) => importedDates[idx].startsWith(dm));
+          if (!state.dates.length || !sameDates) {
+            state.dates = importedDates;
+            state.lessonTypes = activeCols.map(m => m.kind === "bsb" ? "BSB" : (m.kind === "chsb" ? "CHSB" : "Dars"));
+            state.maxScores = activeCols.map(m => m.max);
+            saveLessonMeta();
+          }
+
+          for (let rIdx = 10; rIdx < rows.length; rIdx++) {
+            const r = rows[rIdx];
+            if (!r || !r.length) continue;
+            const h0 = String(r[0] || "").trim().toLowerCase();
+            const name = String(r[1] || "").trim();
+            if (!name || h0 === "t/r" || h0 === "x/x №") continue;
+
+            const grades = activeCols.map(m => {
+              const raw = r[m.col];
+              if (raw === undefined || raw === null || raw === "") return "";
+              const s = String(raw).trim().toLowerCase();
+              if (s === "k") return "kq";
+              return s;
+            });
+
+            const prev = prevByKey.get(normalizeNameKey(name));
+            const quarters = prev ? clone(prev.quarters) : {
+              1: { grades: [] }, 2: { grades: [] }, 3: { grades: [] }, 4: { grades: [] }
+            };
+            quarters[q] = { grades };
+            importedStudents.push({ id: prev ? prev.id : importedStudents.length + 1, name, quarters });
+          }
+        } else {
+          for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+            const r = rows[rIdx];
+            if (!r || (!r[0] && !r[1])) continue;
+            const h0 = String(r[0] || "").trim().toLowerCase();
+            const h1 = String(r[1] || "").trim().toLowerCase();
+            if (h0 === "t/r" || h1.includes("f.i.sh")) continue;
+            const name = String(r[1] || r[0]).trim();
+            const grades = r.slice(2).map(v => {
+              if (v === undefined || v === null || v === "") return "";
+              const s = String(v).trim().toLowerCase();
+              return s === "k" ? "kq" : s;
+            });
+            const prev = prevByKey.get(normalizeNameKey(name));
+            const quarters = prev ? clone(prev.quarters) : {
+              1: { grades: [] }, 2: { grades: [] }, 3: { grades: [] }, 4: { grades: [] }
+            };
+            quarters[q] = { grades };
+            importedStudents.push({ id: prev ? prev.id : importedStudents.length + 1, name, quarters });
+          }
+        }
+
+        if (!importedStudents.length) {
+          showToast("Import uchun o‘quvchilar topilmadi", true);
+          return;
+        }
+        pushHistory();
+        state.students = importedStudents;
+        if (!state.dates.length) {
+          generateDates();
+        } else {
+          while (state.lessonTypes.length < state.dates.length) state.lessonTypes.push("Dars");
+          while (state.maxScores.length < state.dates.length) state.maxScores.push(10);
+          state.students.forEach(s => {
+            const g = s.quarters[q]?.grades || [];
+            while (g.length < state.dates.length) g.push("");
+          });
+          saveLessonMeta();
+          saveStudents();
+        }
+        renderAll();
+        showToast(`${importedStudents.length} ta o‘quvchi ${q}-chorakka import qilindi`);
+      } catch (err) {
+        showToast("Import xatosi: " + err.message, true);
+      } finally {
+        e.target.value = "";
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function exportExcel() {
+    if (typeof XLSX === "undefined") {
+      showToast("XLSX kutubxonasi yuklanmagan!", true);
+      return;
+    }
+    const wb = XLSX.utils.book_new();
+    const header = ["t/r", "F.I.Sh.", ...state.dates, "FB", "SB", "Baho"];
+    const rows = [
+      [`${state.currentClass} sinfi — ${QUARTER_NAMES[state.currentQuarter]} (${state.subject})`],
+      [],
+      header
+    ];
+    getQuarterStudents(state.currentQuarter).forEach((s, i) => {
+      const fb = getFormativeAvg(s);
+      const sb = getSummativeSum(s);
+      const baho = getFinalGradeNum(fb, sb);
+      rows.push([i + 1, s.name, ...s.quarters[state.currentQuarter].grades, fb ? Number(fb.toFixed(1)) : "", sb || "", baho]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, QUARTER_NAMES[state.currentQuarter]);
+    XLSX.writeFile(wb, `${state.currentClass}_${state.currentQuarter}_chorak_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    showToast("Excel fayl yuklab olindi");
+  }
+
+  async function backupJSON() {
+    const data = await collectAllData();
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Jurnal_Zaxira_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("JSON zaxira nusxasi yuklandi");
+  }
+
+  function restoreJSON(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (ev) => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        localStorage.clear();
+        Object.entries(data.storage || {}).forEach(([k, v]) => localStorage.setItem(k, v));
+
+        const finishReload = () => {
+          showToast("Ma’lumotlar tiklandi, sahifa yangilanadi...");
+          setTimeout(() => location.reload(), 300);
+        };
+
+        if (data.idb && typeof data.idb === "object") {
+          const db = await initDB();
+          const tx = db.transaction("classes", "readwrite");
+          const store = tx.objectStore("classes");
+          store.clear();
+          Object.entries(data.idb).forEach(([k, v]) => store.put(v, k));
+          tx.oncomplete = finishReload;
+          tx.onerror = () => showToast("IndexedDB tiklashda xato: " + tx.error?.message, true);
+        } else {
+          finishReload();
+        }
+      } catch (err) {
+        showToast("Tiklashda xato: " + err.message, true);
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  async function downloadSealedHTML() {
+    const data = await collectAllData();
+    const bundle = { timestamp: Date.now(), storage: data.storage, idb: data.idb };
+    const safeBundle = JSON.stringify(bundle).replace(/</g, "\\u003c");
+
+    let html = document.documentElement.outerHTML;
+    const pattern = /const OFFLINE_DATA\s*=\s*\{[\s\S]*?\};/;
+    if (!pattern.test(html)) {
+      showToast("OFFLINE_DATA bloki topilmadi, muhrlash bekor qilindi!", true);
+      return;
+    }
+    html = html.replace(pattern, `const OFFLINE_DATA = ${safeBundle};`);
+
+    const fname = `Jurnal_Muhrlangan_${new Date().toISOString().slice(0, 10)}.html`;
+    const blob = new Blob(["<!DOCTYPE html>\n" + html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fname;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    showToast("Muhrlangan HTML saqlandi");
+    const infoEl = $("sealed-info-text");
+    if (infoEl) {
+      infoEl.textContent = `Fayl "${fname}" muvaffaqiyatli yuklab olindi. Ichiga joriy ma’lumotlar va sozlamalar muhrlangan.`;
+    }
+    openModal("sealed-info-modal");
+  }
+
+  function bindEvents() {
+    $("class-select").addEventListener("change", (e) => changeClass(e.target.value));
+    $("quarter-select").addEventListener("change", (e) => changeQuarter(e.target.value));
+    $("search-input").addEventListener("input", renderTable);
+
+    $("topics-quarter-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".topics-q-tab[data-tq]");
+      if (!btn) return;
+      const q = Number(btn.dataset.tq) || 1;
+      renderTopicsModal(q);
+    });
+
+$("btn-add-student").addEventListener("click", () => {
+      const name = prompt("Yangi o‘quvchi F.I.Sh.:");
+      if (!name || !name.trim()) return;
+      pushHistory();
+      const curQ = Number(state.currentQuarter) || 1;
+      const nextOrder = getQuarterStudents(curQ).length;
+      const id = state.students.length ? Math.max(...state.students.map(s => Number(s.id) || 0)) + 1 : 1;
+      const quarters = createEmptyStudentQuarters(state.dates.length, curQ, nextOrder);
+      state.students.push({
+        id,
+        name: name.trim(),
+        quarters
+      });
+      saveStudents();
+      renderAll();
+      showToast(`O‘quvchi ${QUARTER_NAMES[curQ]} ro‘yxatiga qo‘shildi`);
+    });
+
+    function renderExtraColsList() {
+      const extras = loadExtraCols();
+      const listEl = $("remove-extra-col-list");
+      if (!extras.length) {
+        listEl.innerHTML = `<div style="font-size:12px; color:var(--muted); padding:8px; background:#f8fafc; border:1px dashed var(--border); border-radius:6px;">Qo‘shimcha BSB/CHSB ustuni yo‘q.</div>`;
+        return;
+      }
+      listEl.innerHTML = extras.map((col, idx) => `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:#f8fafc; font-size:13px;">
+          <label style="display:flex; align-items:center; gap:8px; cursor:pointer; flex:1;">
+            <input type="checkbox" class="extra-col-cb" value="${idx}" ${idx === extras.length - 1 ? "checked" : ""} />
+            <span><strong>${escapeHtml(col.label)}</strong> (${escapeHtml(col.type)}, maks: ${escapeHtml(col.max)})</span>
+          </label>
+          <button type="button" class="btn-warning" data-quick-edit="${idx}" style="padding:3px 8px; font-size:11px;">Sana / Ball</button>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("[data-quick-edit]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.quickEdit);
+          const col = extras[idx];
+          if (!col) return;
+          const newLabel = prompt("Ustun nomi yoki sanasi (masalan: 14.10, BSB1, BSB2, CHSB):", col.label);
+          if (newLabel === null) return;
+          const newMax = Math.max(1, parseInt(prompt("Maksimal ball (masalan: 25, 40, 50):", String(col.max)), 10) || col.max);
+          pushHistory();
+          extras[idx] = { ...col, label: newLabel.trim() || col.label, max: newMax };
+          saveExtraCols(extras);
+          generateDates();
+          renderExtraColsList();
+          renderAll();
+          showToast(`${extras[idx].label} yangilandi`);
+        });
+      });
+    }
+
+    function switchBsbTab(tab) {
+      const isPolicy = tab === "policy";
+      $("panel-bsb-policy").style.display = isPolicy ? "block" : "none";
+      $("panel-bsb-cols").style.display = isPolicy ? "none" : "block";
+      $("tab-bsb-policy").className = isPolicy ? "btn-primary" : "";
+      $("tab-bsb-cols").className = !isPolicy ? "btn-primary" : "";
+      if (!isPolicy) renderExtraColsList();
+    }
+
+    $("btn-bsb-chsb-hub").addEventListener("click", () => {
+      const opts = state.dates.map((d, i) => `<option value="${escapeHtml(d)}">${i + 1}. ${escapeHtml(d)} (${escapeHtml(state.lessonTypes[i] || "Dars")})</option>`).join("");
+      $("policy-bsb1-col").innerHTML = `<option value="">— Tanlanmagan —</option>` + opts;
+      $("policy-bsb2-col").innerHTML = `<option value="">— Tanlanmagan —</option>` + opts;
+      $("policy-chsb-col").innerHTML = `<option value="">— Tanlanmagan —</option>` + opts;
+
+      const saved = loadExamPolicy();
+      const mode = saved?.mode === 2 ? 2 : 1;
+      const modeRadio = document.querySelector(`input[name="policy-mode"][value="${mode}"]`);
+      if (modeRadio) modeRadio.checked = true;
+      updatePolicyModeUI(mode);
+
+      const guessBsb1 = saved?.bsb1Date || state.dates[state.lessonTypes.indexOf("BSB")] || state.dates[state.lessonTypes.indexOf("BSB1")] || "";
+      const guessBsb2 = saved?.bsb2Date || state.dates[state.lessonTypes.indexOf("BSB2")] || "";
+      const guessChsb = saved?.chsbDate || state.dates[state.lessonTypes.lastIndexOf("CHSB")] || "";
+
+      $("policy-bsb1-max").value = saved?.bsb1Max ?? (mode === 1 ? 50 : 25);
+      $("policy-bsb2-max").value = saved?.bsb2Max ?? 25;
+      $("policy-chsb-max").value = saved?.chsbMax ?? 40;
+      $("policy-reorder-tail").checked = saved?.reorderTail !== false;
+      $("policy-auto-save").checked = saved?.autoSave !== false;
+      $("policy-bsb1-col").value = guessBsb1;
+      $("policy-bsb2-col").value = guessBsb2;
+      $("policy-chsb-col").value = guessChsb;
+
+      switchBsbTab("policy");
+      openModal("bsb-chsb-modal");
+    });
+
+    function updatePolicyModeUI(mode) {
+      const isTwo = Number(mode) === 2;
+      $("lbl-policy-bsb2-max").style.display = isTwo ? "block" : "none";
+      $("lbl-policy-bsb2-col").style.display = isTwo ? "block" : "none";
+      $("policy-dates-grid").style.gridTemplateColumns = isTwo ? "1fr 1fr 1fr" : "1fr 1fr";
+      $("lbl-policy-bsb1-max").childNodes[0].textContent = isTwo ? "BSB-1 maks. ball: " : "BSB maks. ball: ";
+      $("lbl-policy-bsb1-col").childNodes[0].textContent = isTwo ? "BSB-1 sana: " : "BSB sana: ";
+      $("policy-bsb1-max").value = isTwo ? 25 : 50;
+    }
+
+    document.querySelectorAll('input[name="policy-mode"]').forEach(radio => {
+      radio.addEventListener("change", (e) => updatePolicyModeUI(e.target.value));
+    });
+
+    $("btn-apply-exam-policy").addEventListener("click", () => {
+      const mode = Number(document.querySelector('input[name="policy-mode"]:checked')?.value) === 2 ? 2 : 1;
+      const policy = {
+        mode,
+        bsb1Max: Math.max(1, parseInt($("policy-bsb1-max").value, 10) || (mode === 1 ? 50 : 25)),
+        bsb2Max: Math.max(1, parseInt($("policy-bsb2-max").value, 10) || 25),
+        chsbMax: Math.max(1, parseInt($("policy-chsb-max").value, 10) || 40),
+        bsb1Date: $("policy-bsb1-col").value,
+        bsb2Date: mode === 2 ? $("policy-bsb2-col").value : "",
+        chsbDate: $("policy-chsb-col").value,
+        reorderTail: $("policy-reorder-tail").checked,
+        autoSave: $("policy-auto-save").checked
+      };
+      pushHistory();
+      if (policy.autoSave) saveExamPolicy(policy);
+      applyExamPolicyToState(policy, true);
+      closeModal("bsb-chsb-modal");
+      renderAll();
+    });
+
+    $("tab-bsb-policy").addEventListener("click", () => switchBsbTab("policy"));
+    $("tab-bsb-cols").addEventListener("click", () => switchBsbTab("cols"));
+    $("btn-close-bsb-modal-1").addEventListener("click", () => closeModal("bsb-chsb-modal"));
+    $("btn-close-bsb-modal-2").addEventListener("click", () => closeModal("bsb-chsb-modal"));
+
+    $("btn-add-bsb-col").addEventListener("click", () => {
+      const extras = loadExtraCols();
+      const label = extras.some(c => c.label === "BSB")
+        ? `BSB${extras.filter(c => c.type.startsWith("BSB")).length + 1}`
+        : "BSB";
+      const maxVal = Math.max(1, parseInt(prompt(`${label} uchun maksimal ball:`, "50"), 10) || 50);
+      pushHistory();
+      extras.push({ label, type: "BSB", max: maxVal });
+      saveExtraCols(extras);
+      localStorage.removeItem(`jurnal_extra_cols_deleted_${state.currentClass}_${state.currentQuarter}`);
+      generateDates();
+      renderExtraColsList();
+      renderAll();
+      showToast(`${label} ustuni qo‘shildi`);
+    });
+
+    $("btn-add-chsb-col").addEventListener("click", () => {
+      const extras = loadExtraCols();
+      const label = extras.some(c => c.label === "CHSB")
+        ? `CHSB${extras.filter(c => c.type.startsWith("CHSB")).length + 1}`
+        : "CHSB";
+      const maxVal = Math.max(1, parseInt(prompt(`${label} uchun maksimal ball:`, "40"), 10) || 40);
+      pushHistory();
+      extras.push({ label, type: "CHSB", max: maxVal });
+      saveExtraCols(extras);
+      localStorage.removeItem(`jurnal_extra_cols_deleted_${state.currentClass}_${state.currentQuarter}`);
+      generateDates();
+      renderExtraColsList();
+      renderAll();
+      showToast(`${label} ustuni qo‘shildi`);
+    });
+
+    $("btn-sync-topics-types").addEventListener("click", () => {
+      pushHistory();
+      const changed = syncLessonTypesFromTopics(true);
+      saveLessonMeta();
+      renderAll();
+      showToast(changed ? "Mavzulardan BSB/BSB1/BSB2/LI turlari yangilandi" : "Mavzularda BSB/BSB1/BSB2/LI kalit so‘zi topilmadi");
+    });
+
+    $("btn-edit-extra-col").addEventListener("click", () => {
+      const extras = loadExtraCols();
+      if (!extras.length) {
+        showToast("Tahrirlanadigan BSB/CHSB ustuni yo‘q", true);
+        return;
+      }
+      const checkedList = [...document.querySelectorAll('input.extra-col-cb:checked')].map(cb => Number(cb.value));
+      if (!checkedList.length) {
+        showToast("Tahrirlash uchun kamida 1 ta ustunni belgilang", true);
+        return;
+      }
+      const extraIdx = checkedList[0];
+      if (isNaN(extraIdx) || extraIdx < 0 || extraIdx >= extras.length) return;
+      const col = extras[extraIdx];
+      const newLabel = prompt("Ustun nomi (masalan: BSB, BSB1, BSB2, CHSB):", col.label);
+      if (newLabel === null) return;
+      const newType = prompt("Turi (BSB, BSB1, BSB2, CHSB, Li):", col.type);
+      if (newType === null) return;
+      const newMax = Math.max(1, parseInt(prompt("Maksimal ball:", String(col.max)), 10) || col.max);
+
+      pushHistory();
+      extras[extraIdx] = {
+        label: newLabel.trim() || col.label,
+        type: LESSON_TYPE_OPTIONS.includes(newType.trim()) ? newType.trim() : col.type,
+        max: newMax
+      };
+      saveExtraCols(extras);
+      generateDates();
+      renderExtraColsList();
+      renderAll();
+      showToast(`${extras[extraIdx].label} ustuni tahrirlandi`);
+    });
+
+    $("btn-confirm-remove-extra-col").addEventListener("click", () => {
+      const extras = loadExtraCols();
+      if (!extras.length) {
+        showToast("O‘chiriladigan qo‘shimcha BSB/CHSB ustuni yo‘q", true);
+        return;
+      }
+      const checkedIdxs = [...new Set(
+        [...document.querySelectorAll('input.extra-col-cb:checked')]
+          .map(cb => Number(cb.value))
+          .filter(i => !isNaN(i) && i >= 0 && i < extras.length)
+      )].sort((a, b) => b - a);
+
+      if (!checkedIdxs.length) {
+        showToast("O‘chirish uchun kamida 1 ta ustunni belgilang", true);
+        return;
+      }
+      const removedLabels = checkedIdxs.slice().reverse().map(i => extras[i].label);
+      if (!confirm(`"${removedLabels.join(", ")}" ustun(lar)i o‘chirilsinmi? (Shu ustundagi ballar ham olib tashlanadi)`)) return;
+
+      const baseLen = Math.max(0, state.dates.length - extras.length);
+      const q = state.currentQuarter;
+
+      pushHistory();
+      checkedIdxs.forEach(extraIdx => {
+        const colIdx = baseLen + extraIdx;
+        extras.splice(extraIdx, 1);
+        state.students.forEach(s => {
+          if (s.quarters[q] && Array.isArray(s.quarters[q].grades) && colIdx < s.quarters[q].grades.length) {
+            s.quarters[q].grades.splice(colIdx, 1);
+          }
+        });
+        if (colIdx < state.lessonTypes.length) state.lessonTypes.splice(colIdx, 1);
+        if (colIdx < state.maxScores.length) state.maxScores.splice(colIdx, 1);
+      });
+
+      saveExtraCols(extras);
+      localStorage.setItem(`jurnal_extra_cols_deleted_${state.currentClass}_${q}`, "1");
+
+      state.selectedCells.clear();
+      generateDates();
+      renderExtraColsList();
+      renderAll();
+      showToast(`${removedLabels.join(", ")} o‘chirildi`);
+    });
+
+    $("btn-undo").addEventListener("click", undo);
+    $("btn-redo").addEventListener("click", redo);
+    $("btn-copy-selected").addEventListener("click", copySelectedCells);
+    $("btn-clear-selected").addEventListener("click", clearSelectedCells);
+
+    document.addEventListener("mouseup", () => {
+      if (state.isDraggingSelection) {
+        state.isDraggingSelection = false;
+        const tbl = document.getElementById("journal-table");
+        if (tbl) tbl.classList.remove("is-dragging");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+        e.preventDefault(); undo();
+      } else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) {
+        e.preventDefault(); redo();
+      } else if (e.key === "Escape") {
+        document.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        state.selectedCells.clear();
+        state.selectionAnchor = null;
+        document.querySelectorAll("#journal-body td.selected").forEach(c => c.classList.remove("selected"));
+        renderQuarterSummary();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c" && state.selectedCells.size > 0 && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        copySelectedCells();
+      } else if ((e.key === "Delete" || e.key === "Backspace") && state.selectedCells.size > 0 && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+        e.preventDefault();
+        clearSelectedCells();
+      }
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(bg => {
+      bg.addEventListener("click", (e) => { if (e.target === bg) bg.classList.remove("open"); });
+    });
+
+    $("btn-open-settings").addEventListener("click", openSettingsModal);
+    $("btn-close-settings").addEventListener("click", () => closeModal("settings-modal"));
+    $("btn-reset-settings").addEventListener("click", () => {
+      document.querySelectorAll(".cls-cb").forEach(cb => cb.checked = false);
+    });
+    $("btn-save-settings").addEventListener("click", () => {
+      const chosen = [...document.querySelectorAll(".cls-cb:checked")].map(cb => cb.value);
+      state.subject = $("settings-subject").value.trim() || "Informatika";
+      state.teacher = $("settings-teacher").value.trim();
+      state.classes = chosen.length ? chosen : ["8a"];
+      if (!state.classes.includes(state.currentClass)) state.currentClass = state.classes[0];
+      saveGlobalSettings();
+      closeModal("settings-modal");
+      loadQuarterSettings();
+      loadStudents();
+      loadLessonMeta();
+      generateDates();
+      renderAll();
+      showToast("Sozlamalar saqlandi");
+    });
+
+    $("btn-manage-quarters").addEventListener("click", openQuartersModal);
+    $("btn-close-quarters").addEventListener("click", () => closeModal("quarters-modal"));
+    $("btn-save-quarters").addEventListener("click", () => {
+      for (let q = 1; q <= 4; q++) {
+        state.quarterSettings[q] = {
+          startDate: $(`q-start-${q}`).value,
+          endDate: $(`q-end-${q}`).value,
+          days: [...document.querySelectorAll(`.q-day-${q}:checked`)].map(cb => Number(cb.value))
+        };
+      }
+      saveQuarterSettings();
+      closeModal("quarters-modal");
+      generateDates();
+      renderAll();
+      showToast("Chorak sozlamalari saqlandi");
+    });
+
+    $("btn-manage-topics").addEventListener("click", () => {
+      renderTopicsModal(state.currentQuarter);
+      openModal("topics-modal");
+    });
+    $("btn-close-topics").addEventListener("click", () => closeModal("topics-modal"));
+    $("btn-add-topic").addEventListener("click", () => {
+      const q = Number(state.topicsModalQuarter || state.currentQuarter) || 1;
+      const topic = prompt(`Dars mavzusi (${QUARTER_NAMES[q]}):`);
+      if (!topic) return;
+      const date = prompt("Sana (DD.MM.YYYY, ixtiyoriy):", "") || "";
+      const hw = prompt("Uyga vazifa (ixtiyoriy):", "") || "";
+      const map = loadTopicsByQuarter(state.currentClass);
+      const list = map[q] || [];
+      list.push({ id: list.length + 1, date: normalizeDate(date), topic, homework: hw });
+      map[q] = list;
+      saveTopicsByQuarter(state.currentClass, map);
+      generateDates();
+      renderTopicsModal(q);
+      renderAll();
+      showToast(`${QUARTER_NAMES[q]} uchun mavzu qo‘shildi`);
+    });
+    $("btn-download-topics-tpl").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") return;
+      const q = Number(state.topicsModalQuarter || state.currentQuarter) || 1;
+      const wb = XLSX.utils.book_new();
+      const rows = [
+        [`Sinf: ${state.currentClass} (1-guruh) ${q} chorak`],
+        [`Fan: ${state.subject}`],
+        [""],
+        [`o‘qituvchining FIO: ${state.teacher || ""}`],
+        [""],
+        ["Sana", "dars mavzusi", "Keyingi darsga uy vazifasi"],
+        ["11/11/2026", "Kirish darsi", "Takrorlash"]
+      ];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(wb, ws, "Inf va AKT");
+      XLSX.writeFile(wb, `${state.currentClass}_${q}_chorak_mavzular_shablon.xlsx`);
+    });
+
+    $("btn-paste-students").addEventListener("click", () => {
+      $("paste-students-textarea").value = "";
+      openModal("paste-students-modal");
+    });
+    $("btn-close-paste-students").addEventListener("click", () => closeModal("paste-students-modal"));
+$("btn-apply-paste-students").addEventListener("click", () => {
+      const raw = $("paste-students-textarea").value.trim();
+      if (!raw) { showToast("Ro‘yxat bo‘sh!", true); return; }
+      const mode = document.querySelector('input[name="paste-students-mode"]:checked')?.value || "replace";
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const names = lines.map(line => {
+        const cols = line.split(/\t+/).map(c => c.trim()).filter(Boolean);
+        let name = cols.length >= 2 && /^\d+[.)]?$/.test(cols[0]) ? cols[1] : (cols[0] || line);
+        return name.replace(/^\d+[.)]\s*/, "").trim();
+      }).filter(Boolean);
+
+      if (!names.length) { showToast("F.I.Sh. topilmadi", true); return; }
+      pushHistory();
+
+      const curQ = Number(state.currentQuarter) || 1;
+      let nextId = state.students.length ? Math.max(...state.students.map(s => Number(s.id) || 0)) + 1 : 1;
+      const byNormKey = new Map();
+      state.students.forEach(s => {
+        const k = normalizeNameKey(s.name);
+        if (k && !byNormKey.has(k)) byNormKey.set(k, s);
+      });
+
+      if (mode === "replace") {
+        state.students.forEach(s => {
+          const meta = ensureStudentQuarterMeta(s, curQ, true);
+          meta.active = false;
+          meta.order = 9999;
+        });
+      }
+
+      const baseOrder = mode === "append" ? getQuarterStudents(curQ).length : 0;
+      names.forEach((name, idx) => {
+        const key = normalizeNameKey(name);
+        let stu = key ? byNormKey.get(key) : null;
+        if (!stu) {
+          stu = {
+            id: nextId++,
+            name,
+            quarters: createEmptyStudentQuarters(state.dates.length, curQ, baseOrder + idx)
+          };
+          state.students.push(stu);
+          if (key) byNormKey.set(key, stu);
+        } else {
+          stu.name = name;
+        }
+        const meta = ensureStudentQuarterMeta(stu, curQ, true);
+        meta.active = true;
+        meta.order = baseOrder + idx;
+        while (meta.grades.length < state.dates.length) meta.grades.push("");
+      });
+
+      saveStudents();
+      closeModal("paste-students-modal");
+      renderAll();
+      showToast(`${names.length} ta o‘quvchi ${QUARTER_NAMES[curQ]} uchun yangilandi`);
+    });
+    $("btn-paste-topics").addEventListener("click", () => {
+      $("paste-topics-textarea").value = "";
+      openModal("paste-topics-modal");
+    });
+    $("btn-close-paste-topics").addEventListener("click", () => closeModal("paste-topics-modal"));
+    $("btn-apply-paste-topics").addEventListener("click", () => {
+      const raw = $("paste-topics-textarea").value.trim();
+      if (!raw) { showToast("Mavzular bo‘sh!", true); return; }
+      const mode = document.querySelector('input[name="paste-topics-mode"]:checked')?.value || "append";
+      const rows = raw.split(/\r?\n/).map(r => r.split(/\t/).map(c => c.trim())).filter(r => r.some(Boolean));
+      const parsed = [];
+      rows.forEach(cols => {
+        if (!cols.length) return;
+        let offset = (cols.length >= 3 && /^\d+[.)]?$/.test(cols[0])) ? 1 : 0;
+        const date = normalizeDate(cols[offset] || "");
+        const topic = cols[offset + 1] || "";
+        const homework = cols[offset + 2] || "";
+        if (date || topic) parsed.push({ date, topic, homework });
+      });
+      if (!parsed.length) { showToast("Mavzular topilmadi", true); return; }
+      const q = Number(state.topicsModalQuarter || state.currentQuarter) || 1;
+      const map = loadTopicsByQuarter(state.currentClass);
+      const existing = mode === "replace" ? [] : (map[q] || []).slice();
+      parsed.forEach(t => existing.push({ id: existing.length + 1, ...t }));
+      map[q] = existing;
+      saveTopicsByQuarter(state.currentClass, map);
+      closeModal("paste-topics-modal");
+      generateDates();
+      renderTopicsModal(q);
+      renderAll();
+      showToast(`${parsed.length} ta mavzu ${QUARTER_NAMES[q]}ga ${mode === "replace" ? "almashtirildi" : "qo‘shildi"}`);
+    });
+
+    $("btn-import-topics").addEventListener("click", () => $("import-topics-input").click());
+    $("import-topics-input").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (typeof XLSX === "undefined") { showToast("XLSX kutubxonasi yuklanmagan!", true); return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          const imported = [];
+          let startIdx = -1;
+          for (let i = 0; i < rows.length; i++) {
+            const c0 = String(rows[i]?.[0] || "").trim().toLowerCase();
+            const c1 = String(rows[i]?.[1] || "").trim().toLowerCase();
+            if (c0 === "sana" && (c1.includes("mavzu") || c1.includes("dars"))) {
+              startIdx = i + 1;
+              break;
+            }
+          }
+          const sliceRows = startIdx >= 0 ? rows.slice(startIdx) : rows;
+          sliceRows.forEach(r => {
+            if (!r || !r.length) return;
+            const first = String(r[0] || "").trim().toLowerCase();
+            if (!first && !String(r[1] || "").trim()) return;
+            if (first === "t/r" || first === "sana" || first.includes("№") || first.startsWith("sinf:") || first.startsWith("fan:") || first.includes("o‘qituvchining fio")) return;
+            let offset = (r.length >= 4 && /^\d+[.)]?$/.test(first)) ? 1 : 0;
+            const date = normalizeDate(r[offset]);
+            const topic = String(r[offset + 1] || "").trim();
+            const homework = String(r[offset + 2] || "").trim();
+            if (date || topic) imported.push({ id: imported.length + 1, date, topic, homework });
+          });
+          if (!imported.length) { showToast("Faylda mavzular topilmadi", true); return; }
+          const q = Number(state.topicsModalQuarter || state.currentQuarter) || 1;
+          const map = loadTopicsByQuarter(state.currentClass);
+          map[q] = imported;
+          saveTopicsByQuarter(state.currentClass, map);
+          generateDates();
+          renderTopicsModal(q);
+          renderAll();
+          showToast(`${imported.length} ta mavzu ${QUARTER_NAMES[q]}ga import qilindi`);
+        } catch (err) {
+          showToast("Mavzu import xatosi: " + err.message, true);
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    $("cell-context-menu").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-val]");
+      if (!btn || !ctxTarget) return;
+      setCellValue(ctxTarget.student, ctxTarget.di, btn.dataset.val);
+      closeContextMenu();
+    });
+    $("ctx-custom-apply").addEventListener("click", () => {
+      if (!ctxTarget) return;
+      if (setCellValue(ctxTarget.student, ctxTarget.di, $("ctx-custom-val").value)) closeContextMenu();
+    });
+    $("ctx-clear-cell").addEventListener("click", () => {
+      if (!ctxTarget) return;
+      setCellValue(ctxTarget.student, ctxTarget.di, "");
+      closeContextMenu();
+    });
+    $("ctx-stat-btn").addEventListener("click", () => {
+      if (!ctxTarget) return;
+      const fb = getFormativeAvg(ctxTarget.student).toFixed(1);
+      const sb = getSummativeSum(ctxTarget.student).toFixed(0);
+      showToast(`${ctxTarget.student.name}: FB=${fb}, SB=${sb}`);
+    });
+    $("ctx-close-btn").addEventListener("click", closeContextMenu);
+    document.addEventListener("click", (e) => {
+      const menu = $("cell-context-menu");
+      if (menu && menu.classList.contains("open") && !menu.contains(e.target) && !e.target.closest("td.editable")) {
+        closeContextMenu();
+      }
+    });
+
+    $("btn-paste-excel").addEventListener("click", openPasteModal);
+    $("btn-close-paste").addEventListener("click", () => closeModal("paste-modal"));
+    $("btn-apply-paste").addEventListener("click", () => {
+      const raw = $("paste-textarea").value.trim();
+      if (!raw) { showToast("Ma’lumot kiritilmagan", true); return; }
+      const [sr, sc] = $("paste-start-cell").value.split("-").map(Number);
+      const rows = raw.split(/\r?\n/).map(r => r.split(/[\t,]/).map(c => c.trim()));
+      pushHistory();
+      let count = 0;
+      rows.forEach((r, ri) => {
+        const si = sr + ri;
+        if (si >= state.students.length) return;
+        r.forEach((val, ci) => {
+          const di = sc + ci;
+          if (di >= state.dates.length) return;
+          if (val !== "") {
+            state.students[si].quarters[state.currentQuarter].grades[di] = val.toLowerCase();
+            count++;
+          }
+        });
+      });
+      saveStudents();
+      closeModal("paste-modal");
+      $("paste-textarea").value = "";
+      renderAll();
+      showToast(`${count} ta baho qo‘yildi`);
+    });
+
+    $("btn-import-excel").addEventListener("click", () => $("import-excel-input").click());
+    $("import-excel-input").addEventListener("change", handleImportExcel);
+    $("btn-export-excel").addEventListener("click", exportExcel);
+    $("btn-backup-json").addEventListener("click", backupJSON);
+    $("btn-restore-json").addEventListener("click", () => $("restore-json-input").click());
+    $("restore-json-input").addEventListener("change", restoreJSON);
+    $("btn-download-html").addEventListener("click", downloadSealedHTML);
+    $("btn-close-sealed-info").addEventListener("click", () => closeModal("sealed-info-modal"));
+
+
+  }
+
+  async function init() {
+    if (OFFLINE_DATA && OFFLINE_DATA.timestamp) {
+      const last = localStorage.getItem("last_sync_ts");
+      if (String(last) !== String(OFFLINE_DATA.timestamp)) {
+        Object.entries(OFFLINE_DATA.storage || {}).forEach(([k, v]) => {
+          if (k === "journalSettings" && localStorage.getItem("journalSettings")) return;
+          localStorage.setItem(k, v);
+        });
+        if (OFFLINE_DATA.idb && Object.keys(OFFLINE_DATA.idb).length) {
+          try {
+            const db = await initDB();
+            const tx = db.transaction("classes", "readwrite");
+            const store = tx.objectStore("classes");
+            Object.entries(OFFLINE_DATA.idb).forEach(([k, v]) => store.put(v, k));
+          } catch (_) {}
+        }
+        localStorage.setItem("last_sync_ts", String(OFFLINE_DATA.timestamp));
+      }
+    }
+    loadGlobalSettings();
+    loadQuarterSettings();
+    loadStudents();
+    loadLessonMeta();
+    generateDates();
+    bindEvents();
+    pushHistory();
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
